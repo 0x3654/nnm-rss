@@ -203,9 +203,19 @@ type feedRSS struct {
 	} `xml:"channel"`
 }
 
+// subCacheKey — ключ родной ленты в rssCache: NNM-дефолт в прежнем формате
+// (тёплый дисковый кэш), чужие сайты — с префиксом
+func subCacheKey(s *Sub) string {
+	key := s.Kind + ":" + strconv.Itoa(s.NNMID)
+	if s.Site == "" {
+		return key
+	}
+	return s.Site + "|" + key
+}
+
 // cachedRSS — родная лента подписки (гость); одна на всех юзеров, кэш на TTL
 func cachedRSS(s *Sub) (string, error) {
-	key := s.Kind + ":" + strconv.Itoa(s.NNMID)
+	key := subCacheKey(s)
 	cacheMu.Lock()
 	if e, ok := rssCache[key]; ok && time.Since(e.ts) < time.Duration(ttl)*time.Second {
 		cacheMu.Unlock()
@@ -229,8 +239,29 @@ func cachedRSS(s *Sub) (string, error) {
 func staleRSS(s *Sub) (string, bool) {
 	cacheMu.Lock()
 	defer cacheMu.Unlock()
-	e, ok := rssCache[s.Kind+":"+strconv.Itoa(s.NNMID)]
+	e, ok := rssCache[subCacheKey(s)]
 	return e.body, ok && e.body != ""
+}
+
+// isRSSBody — отдал ли rss.php ленту (TorrentPier-моды бывают урезаны:
+// booktracker на rss.php?topic= отвечает HTML-страницей)
+func isRSSBody(body string) bool {
+	return strings.Contains(body, "<rss") || strings.Contains(body, "<item")
+}
+
+// hashFirstSeen — когда версию раздачи чужой темы увидели впервые: pubDate
+// item'а без родной ленты. Новая версия (новый hash) встаёт свежей датой
+// один раз; память процесса — после рестарта датируется заново, терпимо
+var hashFirstSeen = map[string]time.Time{}
+
+func seenAt(key string) time.Time {
+	cacheMu.Lock()
+	defer cacheMu.Unlock()
+	if at, ok := hashFirstSeen[key]; ok {
+		return at
+	}
+	hashFirstSeen[key] = time.Now()
+	return hashFirstSeen[key]
 }
 
 // buildFeed — XML личной ленты, новые сверху. all=false — авто-лента:
@@ -252,12 +283,15 @@ func buildFeed(p *Profile, all bool) ([]byte, []HistItem, error) {
 		it   feedItem
 		at   time.Time
 		gid  string
+		site string // трекер темы ("" = NNM): резолв и guid'ы сайтозависимы
 		tid  int    // тема — для резолва главной раздачи
 		orig string // исходная ссылка на тему (в описании)
 		drop bool   // вырезан фильтром ленты
 	}
 	byGUID := map[string]keyItem{}
 
+	// guidPrefix — префикс guid'ов тем сайта: у NNM исторический «nnm-topic»
+	// (историю клиентов не ломаем), чужие трекеры — по метке хоста
 	addTopic := func(topicID int, title string, at time.Time, desc string, s *Sub,
 		inc, exc *regexp.Regexp) {
 		if title == "" {
@@ -269,17 +303,23 @@ func buildFeed(p *Profile, all bool) ([]byte, []HistItem, error) {
 		if exc != nil && exc.MatchString(title) {
 			return
 		}
-		orig := nnmBase + "/forum/viewtopic.php?t=" + strconv.Itoa(topicID)
-		byGUID["t"+strconv.Itoa(topicID)] = keyItem{
+		tag := siteTag(s.Site)
+		orig := siteOrDefault(s.Site) + "/viewtopic.php?t=" + strconv.Itoa(topicID)
+		gp := "nnm-topic"
+		if tag != "" {
+			gp = tag + "-topic"
+		}
+		byGUID["t"+tag+":"+strconv.Itoa(topicID)] = keyItem{
 			it: feedItem{
 				Title:   title,
 				Link:    orig, // магнит проставим после резолва
 				Desc:    desc,
-				Guid:    feedGuid{Value: "nnm-topic" + strconv.Itoa(topicID), IsPermaLink: false},
+				Guid:    feedGuid{Value: gp + strconv.Itoa(topicID), IsPermaLink: false},
 				PubDate: at.In(tz).Format(time.RFC1123Z),
 			},
 			at:   at,
-			gid:  "t" + strconv.Itoa(topicID),
+			gid:  "t" + tag + ":" + strconv.Itoa(topicID),
+			site: s.Site,
 			tid:  topicID,
 			orig: orig,
 		}
@@ -349,6 +389,32 @@ func buildFeed(p *Profile, all bool) ([]byte, []HistItem, error) {
 			// подписка на раздачу: одна позиция — текущая ГЛАВНАЯ раздача темы
 			// (гостю виден только её магнит; эпизодические раздачи обновляются —
 			// новая версия = новый hash = новый item ниже по ходу резолва)
+			if s.Site != "" || !isRSSBody(body) {
+				// чужой TorrentPier: rss.php?topic= ненадёжен — booktracker
+				// молча игнорирует параметр и отдаёт ленту раздела (валидный
+				// XML с чужими темами), урезанные моды — HTML. Резолвим
+				// страницу темы напрямую: свежесть та же, смену версии несёт
+				// guid с хэшем; pubDate — «впервые увидели этот хэш» (seenAt)
+				rel, rerr := resolveRelease(s.Site, s.NNMID)
+				if rerr != nil || rel.Hash == "" {
+					if st, ok := staleResolve(s.Site, s.NNMID); ok {
+						if rerr != nil {
+							log.Printf("feed %.8s…/%s: %v — отдаю прошлую версию", p.Passkey, s.Title, rerr)
+						}
+						rel = st
+					} else {
+						log.Printf("feed %.8s…/%s: %v", p.Passkey, s.Title, rerr)
+						continue
+					}
+				}
+				title := rel.Title
+				if title == "" {
+					title = s.Title
+				}
+				at := seenAt(fmt.Sprintf("%s|%d|%s", s.Site, s.NNMID, rel.Hash))
+				addTopic(s.NNMID, title, at, s.Title, s, inc, exc)
+				continue
+			}
 			its := parseRSSItems(body)
 			if len(its) == 0 {
 				continue // в теме ничего нового с последнего опроса ленты
@@ -369,7 +435,14 @@ func buildFeed(p *Profile, all bool) ([]byte, []HistItem, error) {
 
 		// подписка на раздел: каждая новая раздача = тема = позиция
 		for _, it := range parseRSSItems(body) {
-			addTopic(it.ID, cleanTitle(it.Title), it.Date, s.Title, s, inc, exc)
+			tid := it.ID
+			if it.Kind == "post" {
+				// чужие ленты линкуют посты: конвертируем в тему (у NNM — t=)
+				if tid = postSelfTopicID(s.Site, it.ID); tid == 0 {
+					continue
+				}
+			}
+			addTopic(tid, cleanTitle(it.Title), it.Date, s.Title, s, inc, exc)
 		}
 	}
 
@@ -407,12 +480,12 @@ func buildFeed(p *Profile, all bool) ([]byte, []HistItem, error) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			rel, err := resolveRelease(k.tid)
+			rel, err := resolveRelease(k.site, k.tid)
 			if err != nil || rel.Hash == "" {
 				// трекер притормозил (503) или магнита нет: отдаём последнюю
 				// известную версию вместо выбрасывания item — лента не
 				// схлопывается, апдейт придёт новым guid'ом
-				if st, ok := staleResolve(k.tid); ok {
+				if st, ok := staleResolve(k.site, k.tid); ok {
 					if err != nil {
 						log.Printf("resolve %s: %v — отдаю прошлую версию", k.it.Title, err)
 					}
@@ -756,10 +829,10 @@ func buildTopFeed(p *Profile, days int) ([]byte, []HistItem, map[string]int, err
 			defer wg2.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			rel, err := resolveRelease(k.tid)
+			rel, err := resolveRelease("", k.tid) // топ — только NNM
 			if err != nil || rel.Hash == "" {
 				// троттлинг nnm: отдаём последнюю известную версию
-				if st, ok := staleResolve(k.tid); ok {
+				if st, ok := staleResolve("", k.tid); ok {
 					if err != nil {
 						log.Printf("resolve top %s: %v — отдаю прошлую версию", k.it.Title, err)
 					}
@@ -915,7 +988,7 @@ func sectionCovers(subs []*Sub) map[string]string {
 		if !l.hasNew || l.newest.ID <= 0 {
 			continue
 		}
-		rel, err := resolveRelease(l.newest.ID)
+		rel, err := resolveRelease("", l.newest.ID) // ленты разделов — только NNM
 		if err != nil || rel.Poster == "" {
 			continue
 		}
@@ -1278,7 +1351,7 @@ a{color:var(--muted);font-size:13px;text-decoration:none}
 				return
 			}
 		}
-		rel, err := resolveRelease(id)
+		rel, err := resolveRelease("", id)
 		if err != nil {
 			writeErr(w, 502, "NNM: "+err.Error())
 			return
@@ -1370,15 +1443,23 @@ a{color:var(--muted);font-size:13px;text-decoration:none}
 			return
 		}
 
-		kind, id := parseNNMURL(in.URL)
+		kind, id, site := parseTrackerURL(in.URL)
 		if id == 0 {
-			writeErr(w, 400, "не нашёл раздачу или раздел в ссылке — вставьте ссылку вида viewtopic.php?t=… или tracker.php?f=…")
+			writeErr(w, 400, "не нашёл раздачу или раздел в ссылке — вставьте ссылку вида viewtopic.php?t=… (тема/раздача) или tracker.php?f=… (раздел)")
 			return
 		}
 
 		title, poster := strconv.Itoa(id), ""
 		if kind == "forum" {
-			if body, err := fetchNNM(subRSSURL(&Sub{Kind: kind, NNMID: id}), ""); err == nil {
+			probe := &Sub{Kind: kind, NNMID: id, Site: site}
+			body, err := fetchNNM(subRSSURL(probe), "")
+			if err == nil && !isRSSBody(body) {
+				// TorrentPier-моды бывают урезаны (booktracker отдаёт пустой
+				// rss): подписка на раздел не заработает, а тема — работает
+				writeErr(w, 400, "у этого трекера нет ленты раздела — подпишитесь на раздачу (viewtopic.php?t=…)")
+				return
+			}
+			if err == nil {
 				if ch := parseRSSChannel(body); ch != "" {
 					title = ch
 				}
@@ -1386,7 +1467,7 @@ a{color:var(--muted);font-size:13px;text-decoration:none}
 		} else {
 			// тему тянем с реальным названием и постером; ссылку на пост
 			// конвертируем в тему (лента тем и есть наши посты-эпизоды)
-			topicID, t, po, err := topicInfo(kind, id)
+			topicID, t, po, err := topicInfo(site, kind, id)
 			if err != nil {
 				writeErr(w, 400, err.Error())
 				return
@@ -1402,13 +1483,13 @@ a{color:var(--muted);font-size:13px;text-decoration:none}
 			return
 		}
 		for _, s := range p.Subs {
-			if s.Kind == kind && s.NNMID == id {
+			if s.Kind == kind && s.NNMID == id && s.Site == site {
 				writeErr(w, 400, "уже в подписках")
 				return
 			}
 		}
 
-		s := &Sub{ID: randHex(8), Kind: kind, NNMID: id, Title: title, Poster: poster,
+		s := &Sub{ID: randHex(8), Kind: kind, NNMID: id, Site: site, Title: title, Poster: poster,
 			Filter: in.Filter, Exclude: in.Exclude, Auto: kind == "topic", Enabled: true}
 		p.Subs = append(p.Subs, s)
 		invalidateFeed(p.Passkey)

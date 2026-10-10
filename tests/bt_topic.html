@@ -1,0 +1,736 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd"><html dir="ltr">
+
+<head>
+ <title>Библиотека Flibusta (только FB2) на 01.10.2026 (708433 книги) (локальная коллекция, пополняемая ежемесячно) + MyHomeLib + inpx :: Книжный трекер</title>
+ <meta name="google-site-verification" content="L85kL3qg3y9JS1ER3BNhcpcqdDZBgrxzZpBm6Jzb1iQ" /> 
+ <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+ <meta name="description" content="Книжный трекер &raquo; Полные сборки библиотеки Флибуста &raquo;  Библиотека Flibusta (только FB2) на 01.10.2026 (708433 книги) (локальная коллекция, пополняемая ежемесячно) + MyHomeLib + inpx" />
+  <meta http-equiv="Content-Style-Type" content="text/css" />
+  <link rel="stylesheet" href="../templates/default/css/main.css?v=1" type="text/css">
+ <link rel="alternate" title="Книжный трекер Последние темы RSS Feed" href="rss.php" type="application/rss+xml">
+  <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+ <link rel="search" type="application/opensearchdescription+xml" href="opensearch_desc.xml" title="TorrentPier (Forum)" />
+ <link rel="search" type="application/opensearchdescription+xml" href="opensearch_desc_bt.xml" title="TorrentPieru (Tracker)" />
+  <script type="text/javascript" src="./misc/js/jquery.pack.js?v=1"></script>
+  <script type="text/javascript" src="./misc/js/main.js?v=1"></script>
+  <script type="text/javascript" src="./misc/js/bbcode.js?v=1"></script>
+ <script type="text/javascript" src="./misc/js/highslide/highslide.js"></script>
+ <link rel="stylesheet" type="text/css" href="./misc/js/highslide/highslide.css">
+ <script type="text/javascript"> 
+    hs.graphicsDir = './misc/js/highslide/graphics/'; 
+    hs.align = 'center'; 
+    hs.transitions = ['expand', 'crossfade']; 
+    hs.outlineType = 'glossy-dark'; 
+    hs.wrapperClassName = 'dark'; 
+    hs.fadeInOut = true; 
+    hs.dimmingOpacity = 0.50; 
+    hs.numberPosition = 'caption'; 
+ </script>
+ <style type="text/css">.highslide img {cursor: url(./misc/js/highslide/graphics/zoomin.cur), pointer !important;}.highslide-viewport-size {position: fixed; width: 100%; height: 100%; left: 0; top: 0}</style>
+ <script type="text/javascript">
+  var postImg_MaxWidth = screen.width - 202;
+  var postImgAligned_MaxWidth = Math.round(screen.width/3);
+  var attachImg_MaxWidth = screen.width - 280;
+  var ExternalLinks_InNewWindow = '';
+  var hidePostImg = false;
+
+  function copyText_writeLink(node)
+  {
+  	if (!is_ie) return;
+  	document.write('<p style="float: right;"><a class="txtb" onclick="if (ie_copyTextToClipboard('+node+')) alert(\'Код скопирован в буфер обмена\'); return false;" href="#">скопировать в буфер обмена</a></p>');
+  }
+  function initPostBBCode(context)
+  {
+  	initSpoilers(context);
+  	initExternalLinks(context);
+  	initPostImages(context);	
+  }
+  function initPostImages(context)
+  {
+  	var context = context || 'body';
+  	if (hidePostImg) return;
+  	var $in_spoilers = $('div.sp-body var.postImg', context);
+  	$('var.postImg', context).not($in_spoilers).each(function(){
+  		var $v = $(this);
+  		var src = $v.attr('title');
+  		var $img = $('<img src="'+ src +'" class="'+ $v.attr('className') +'" alt="pic" />');
+  		//$img = fixPostImage($img);
+  		var maxW = ($v.hasClass('postImgAligned')) ? postImgAligned_MaxWidth : postImg_MaxWidth;
+  		$img.bind('click', function(){ return imgFit(this, maxW); });
+  		if (user.opt_js.i_aft_l) {
+  			$('#preload').append($img);
+  			var loading_icon = '<a href="'+ src +'" target="_blank"><img src="images/pic_loading.gif" alt="" /></a>';
+  			$v.html(loading_icon);
+  			if ($.browser.msie) {
+  				$v.after('<wbr>');
+  			}
+  			$img.one('load', function(){
+  				imgFit(this, maxW);
+  				$v.empty().append(this);
+  			});
+  		}
+  		else {
+  			$img.one('load', function(){ imgFit(this, maxW) });
+  			$v.empty().append($img);
+  			if ($.browser.msie) {
+  				$v.after('<wbr>');
+  			}
+  		}
+  	});
+  }
+	function initSpoilers(context)
+	{
+	$('div.sp-body', context).each(function(){
+		var $sp_body = $(this);
+		var name = this.title || 'скрытый текст';
+		this.title = '';
+		$('<div class="sp-head folded clickable">'+ name +'</div>').insertBefore($sp_body).click(function(e){
+			if (!$sp_body.hasClass('inited')) {
+				initPostImages($sp_body);
+				$sp_body.prepend('<div class="clear"></div>').append('<div class="clear"></div>').addClass('inited');
+				$sp_body.after('<div class="sp-head clickable unfolded"  style="display:none" onclick="spoilerHide($(this));">Закрыть</div>');
+			}
+			if (e.shiftKey) {
+				e.stopPropagation();
+				e.shiftKey = false;
+				var fold = $(this).hasClass('unfolded');
+				$('div.sp-head', $($sp_body.parents('td')[0])).filter( function(){ return $(this).hasClass('unfolded') ? fold : !fold } ).click();
+			}
+			else {
+				$(this).toggleClass('unfolded');
+				$sp_body.slideToggle('fast');
+				$sp_body.next().slideToggle('fast');
+			}
+		});
+	});
+	}
+	function spoilerHide($sp_body) 
+	{
+	    if ($(document).scrollTop() > $sp_body.prev().offset().top) {
+	        $(document).scrollTop($sp_body.prev().offset().top - 200);
+	    }
+	   $sp_body.slideToggle('fast');
+	    $sp_body.prev().slideToggle('fast');
+	    $sp_body.prev().prev().toggleClass('unfolded');
+	}
+
+  function initExternalLinks(context)
+  {
+  	var context = context || 'body';
+  	if (ExternalLinks_InNewWindow) {
+  		$("a.postLink:not([href*='"+ window.location.hostname +"/'])", context).attr({ target: '_blank' });
+  		//$("a.postLink:not([@href*='"+ window.location.hostname +"/'])", context).replaceWith('<span style="color: red;">Ссылки запрещены</span>');
+  	}
+  }
+  $(document).ready(function(){
+  	$('div.post_wrap, div.signature').each(function(){ initPostBBCode( $(this) ) });
+  });
+ </script>
+ <script type="text/javascript">
+  var BB_ROOT       = "./";
+  var cookieDomain  = "";
+  var cookiePath    = "/";
+  var cookieSecure  = 1;
+  var cookiePrefix  = "bb_";
+  var LOGGED_IN     = 0;
+  var InfoWinParams = 'HEIGHT=510,resizable=yes,WIDTH=780';
+
+  var user = {
+  	opt_js: {},
+
+  	set: function(opt, val, days, reload) {
+  		this.opt_js[opt] = val;
+  		setCookie('opt_js', $.toJSON(this.opt_js), days);
+  		if (reload) {
+  			window.location.reload();
+  		}
+  	}
+  }
+    $(document).ready(function(){
+  	$("div.jumpbox").html('\
+  		<span id="jumpbox-container"> \
+  		<select id="jumpbox"> \
+  			<option id="jumpbox-title" value="-1">&nbsp;&raquo;&raquo; Выберите раздел для перехода &nbsp;</option> \
+  		</select> \
+  		</span> \
+  		<input id="jumpbox-submit" type="button" class="lite" value="Перейти" /> \
+  	');
+  	$('#jumpbox-container').one('click', function(){
+  		$('#jumpbox-title').html('&nbsp;&nbsp; Загружается... ... &nbsp;');
+  		var jumpbox_src = './ajax/html/' + (0 ? 'jumpbox_user.html' : 'jumpbox_guest.html');
+  		$(this).load(jumpbox_src);
+  		$('#jumpbox-submit').click(function(){ window.location.href='./viewforum.php?f='+$('#jumpbox').val(); });
+  	});
+  });
+  var ajax = new Ajax('./ajax.php', 'POST', 'json');
+
+   </script>
+
+ <!--[if lt IE 7]><script type="text/javascript">
+  $(document).ready(ie6_make_clickable_labels);
+
+  $(document).ready(function(){
+  	$('div.menu-sub').prepend('<iframe class="ie-fix-select-overlap"></iframe>'); // iframe for IE select box z-index issue
+  	Menu.iframeFix = true;
+  });
+ </script><![endif]-->
+
+ <!--[if gte IE 7]><style type="text/css">input[type="checkbox"] { margin-bottom: -1px; }</style><![endif]-->
+ <!--[if lte IE 6]><style type="text/css">.forumline th { height: 24px; padding: 2px 4px; }</style><![endif]-->
+ <!--[if IE]><style type="text/css">.code-copy { display: block; }.post-hr   { margin: 2px auto; }</style><![endif]-->
+
+  	<style type="text/css">
+	.menu-sub, #ajax-loading, #ajax-error, var.ajax-params { display: none; }
+	</style>
+</head>
+
+<body>
+
+<table id="ajax-loading" cellpadding="0" cellspacing="0"><tr><td class="icon"></td><td>Loading...</td></tr></table>
+<table id="ajax-error" cellpadding="0" cellspacing="0"><tr><td>Error</td></tr></table>
+
+<div id="preload" style="position: absolute; overflow: hidden; top: 0; left: 0; height: 1px; width: 1px;"></div>
+
+<div id="body_container">
+
+<!--******************-->
+<!--======-->
+
+<!--page_container-->
+<div id="page_container">
+<a name="top"></a>
+
+<!--page_header-->
+<div id="page_header">
+
+<!--main_nav-->
+<div id="main-nav" style="height: 17px;">
+	<table width="100%" cellpadding="0" cellspacing="0">
+	<tr>
+		<td class="nowrap">
+			<a href="./index.php"><b>Главная</b></a>&#0183;
+
+			<a href="tracker.php"><b>Трекер</b></a>&#0183;
+			<a href="search.php"><b>Поиск</b></a>&#0183;
+			<a href="rss.php" type="application/rss+xml" target="_blank"><b>RSS</b></a>&#0183;
+			<a href="viewtopic.php?t=1"><b>Правила</b></a>&#0183;
+			<a href="faq.php"><b class="hl_only_new">FAQ</b></a>&#0183;
+			<a href="groupcp.php"><b>Группы</b></a>&#0183;
+			<a href="memberlist.php"><b>Пользователи</b></a> &#0183;
+			<a href="https://bukvica.org"><b>«Буквица»</b></a><!-- &#0183;
+			<a href="medal.php"><b>Доска почёта</b></a> -->
+
+		</td>
+	</tr>
+	</table>
+</div>
+<!--/main_nav-->
+
+<!--logo-->
+<div id="logo">
+<table width=100%>
+  <tr>
+    <td>
+	<a href="./index.php"><img src="images/logo/logo-bt.png" border="0" alt="Главная" vspace="1" /></a>
+    </td>
+<!--    <td>
+	<a href="./index.php"><img align="left" src="images/logo/logo-bt-pro.png" border="0" alt="Главная" vspace="1" /></a>
+    </td> -->
+<!--    <td>
+<a href="viewtopic.php?t=77780"><img align="right"  src="pictures/512dd7378a7f6c6a14db2edbc31f3dab.png" /></a>
+    </td> -->
+
+    <td>
+        <a href="search.php?new=1"><img align="right" alt="Новые сообщения" title="Новые сообщения" src="images/logo/button-newtopics.png" /></a>
+    </td>
+  </tr>
+</table>
+</div>
+<!--/logo-->
+
+<div style="position: absolute; top: 1px; right: 16px;">
+	<form id="quick-search" action="" method="post" onsubmit="
+		$(this).attr('action', $('#search-action').val());
+		var txt=$('#search-text').val(); return !(txt=='поиск...' || !txt);
+	">
+		<input type="hidden" name="max" value="1" />
+		<input type="hidden" name="to" value="1" />
+		<input id="search-text" type="text" name="nm" onfocus="if(this.value=='поиск...') this.value='';" onblur="if(this.value=='') this.value='поиск...';" value="поиск..." class="hint" style="width: 120px;" />
+		<select id="search-action">
+			<option value="tracker.php#results" selected="selected"> по трекеру </option>
+			<option value="search.php"> по форуму </option>
+					</select>
+		<input type="submit" class="med bold" value="&raquo;" style="width: 30px;" />
+	</form>
+</div>
+
+
+<!--login form-->
+<div class="topmenu">
+   <table width="100%" cellpadding="0" cellspacing="0">
+   <tr>
+      
+            <td class="tCenter pad_2">
+         <a href="profile.php?mode=register" id="register_link"><b>Регистрация</b></a>
+         &nbsp;&#0183;&nbsp;
+         <form action="./login.php" method="post">
+            Имя: <input type="text" name="login_username" size="12" tabindex="1" accesskey="l" />
+            Пароль: <input type="password" name="login_password" size="12" tabindex="2" />
+            <label title="Автоматически входить при каждом посещении"><input type="checkbox" name="autologin" value="1" tabindex="3" /> Запомнить</label>&nbsp;
+            <input type="submit" name="login" value="Вход" tabindex="4" />
+         </form>
+         &nbsp;&#0183;&nbsp;
+         <a href="profile.php?mode=sendpassword">Забыли пароль?</a>
+      </td>
+         </tr>
+   </table>
+</div>
+
+<!--/login form-->
+
+
+<!--breadcrumb-->
+<!--<div id="breadcrumb"></div>-->
+<!--/breadcrumb-->
+
+
+</div>
+<!--/page_header-->
+
+<!--menus-->
+
+
+<!--/menus-->
+
+
+
+<!--page_content-->
+<div id="page_content">
+<table cellspacing="0" cellpadding="0" border="0" style="width: 100%;">
+ <tr>
+<!--main_content-->
+  <td id="main_content">
+   <div id="main_content_wrap">
+    
+
+<!--=======================-->
+<!--***********************-->
+
+
+
+<!-- page_header.tpl END -->
+<!-- module_xx.tpl START -->
+
+
+<div class="spacer_6"></div>
+
+<h1 class="maintitle"><a href="viewtopic.php?t=46979">Библиотека Flibusta (только FB2) на 01.10.2026 (708433 книги) (локальная коллекция, пополняемая ежемесячно) + MyHomeLib + inpx</a></h1>
+<p class="small" style="padding: 1px 6px 5px;"><b>Страницы:&nbsp;&nbsp;<b>1</b>, <a href="viewtopic.php?t=46979&amp;start=15">2</a>, <a href="viewtopic.php?t=46979&amp;start=30">3</a>&nbsp;...&nbsp;<a href="viewtopic.php?t=46979&amp;start=4380">293</a>, <a href="viewtopic.php?t=46979&amp;start=4395">294</a>, <a href="viewtopic.php?t=46979&amp;start=4410">295</a>&nbsp;&nbsp;<a href="viewtopic.php?t=46979&amp;start=15">След.</a></b></p>
+
+<table cellpadding="0" class="w100">
+<tr>
+	<td valign="bottom">
+		<a href="posting.php?mode=reply&amp;t=46979"><img src="templates/default/images/lang_russian/reply.gif" alt="Ответить на тему" /></a>
+	</td>
+	<td class="nav w100" style="padding-left: 8px;">
+		<a href="./index.php">Главная</a> <em>&raquo;</em> <a href="index.php?c=18">Архивы библиотек</a> 
+		 <em>&raquo;</em>&nbsp;<a href="viewforum.php?f=245">Библиотека Флибуста</a>		<em>&raquo;</em>&nbsp;<a href="viewforum.php?f=256">Полные сборки библиотеки Флибуста</a>
+	</td>
+	<td class="tRight nowrap small">
+	    <p>&nbsp;|&nbsp;</p>
+	</td>	
+</tr>
+</table>
+
+
+<table class="w100 border bw_TRL" cellpadding="0" cellspacing="0">
+<tr>
+	<td class="cat pad_2">
+
+	<table cellspacing="0" cellpadding="0" class="borderless w100">
+	<tr>
+
+		
+		<td class="small bold nowrap tRight" width="100%">
+			&nbsp;
+					</td>
+
+		<td class="nowrap" style="padding: 0px 4px 2px 4px;">
+			<form action="search.php?t=46979&amp;dm=1&amp;s=1" method="post" onsubmit="var txt=$('#search-text').val(); return !(txt=='искать в теме...' || !txt);">
+				<input id="search-text" type="text" name="nm" value="искать в теме..." class="hint" style="width: 150px;" />
+				<input type="submit" class="bold" value="&raquo;" style="width: 30px;" />
+			</form>
+		</td>
+	</tr>
+	</table>
+
+	</td>
+</tr>
+</table>
+
+
+<table class="topic" id="topic_main" cellpadding="0" cellspacing="0">
+<tr>
+	<th class="thHead td1">Автор</th>
+	<th class="thHead td2">Сообщение</th>
+</tr>
+
+<tbody id="post_114076" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="114076"></a>	    <p class="nick">Crystal</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><var class="postImg postImgAligned img-right" title="http://i40.fastpic.ru/big/2012/0916/08/79915c153e62d9fbaa3b049bea5c7408.jpg">&#10;</var><span style="color: #006699;"><span style="font-size: 24px; line-height: normal;">Библиотека Flibusta (только FB2) на 01.10.2026 (708433 книги) (локальная коллекция, пополняемая ежемесячно) + MyHomeLib + inpx </span></span> <br /><br /> <span style="font-weight: bold;">Год выпуска:2009 - 2026</span> <div></div> <span style="font-weight: bold;">Формат, качество: FB2</span> <br /><br /> Библиотека Flibusta (<a href="http://flibusta.is" class="postLink">http://flibusta.is</a>) - это бесплатная библиотека, некогда - зеркало Либрусек, после монетизации последней ушедшая в &quot;свободное плавание&quot;. В раздаче присутствуют книги как до разделения библиотек, так и появившиеся на Флибусте после. Обновление раздачи планируется осуществлять в начале каждого календарного месяца путём добавления нового архива с книгами, в накопительном режиме.  <div></div> Данная раздача создана в связи с длительным перерывом в обновлении аналогичной раздачи уважаемого Kaiser09 и собрана на её основе. Иначе говоря, архивы по 1 августа 2012 года включительно взяты из упомянутой выше раздачи. Последующие ежемесячные архивы собирались уважаемыми <span style="font-weight: bold;">KaraBy</span> и <span style="font-weight: bold;">Tantalas11</span>. Файл inpx для каталогизатора MyHomeLib (присутствует в раздаче) также долгое время предоставлялся уважаемым <span style="font-weight: bold;">Tantalas11</span>.  В настоящее время как inpx, так и архивы формируются мной.  <br /><br /> <span style="font-weight: bold;">Описание раздачи:</span> <div></div> Файлы с именем вида <span style="font-weight: bold;">fb2-xxxx-yyyy</span> совпадают с архивом библиотеки Либрусек (книги до 172702) <div></div> Файлы с именем вида <span style="font-weight: bold;">d.fb2-xxxx-yyyy</span> - связующая &quot;дельта&quot; между Либрусек и Флибуста для &quot;схождения&quot; библиотек (172703-173908) <div></div> Файлы с именем вида <span style="font-weight: bold;">f.fb2-xxxx-yyyy</span> - ежемесячные архивы библиотеки Флибуста, собранные на основе официальных ежедневных архивов. <div class="sp-wrap">	<div class="sp-body" title="Настоятельно рекомендуется к прочтению всем новичкам"> <div></div> Итак, Вы не можете определиться, стоит ли скачивать данную раздачу. Либо Вас пугает объём (около 132 Гб на момент написания этих строк). Или Вы никогда не имели дела с подобными раздачами и не знаете, что Вам делать с кучей скачанных архивов. Если Вы согласны хотя бы с одним из этих утверждений, то прочтите, пожалуйста, изложенные ниже пояснения. Возможно, это поможет Вам разобраться с непонятными моментами, а тему избавит от одинаковых вопросов. Ключевые аспекты выделены <span style="font-weight: bold;">полужирным шрифтом</span>.  <br /><br /> <span style="font-weight: bold;">1.Всё, что необходимо для комфортного пользования библиотекой, есть в самой раздаче.</span> <span style="font-style: italic;">Иными словами, помимо собственно архивов с книгами, в раздачу включены программа-каталогизатор MyHomeLib, дающая возможность легко и быстро найти нужную книгу/серию/автора, и файл индекса каталога библиотеки. Более подробно - см. спойлер &quot;Создание коллекции в MyHomeLib. Пошаговая инструкция&quot;</span>.   <br /><br /> <span style="font-weight: bold;">2. Архивы с книгами (*.zip) распаковывать не надо.</span> <span style="font-style: italic;">Иначе Вы получите на выходе кучу файлов с числовыми именами, в которой ничего нельзя будет найти. По крайней мере, быстро  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> Программа MyHomeLib прекрасно работает с архивами.</span>  <br /><br /> <span style="font-weight: bold;">3. Если Вы не знаете, что такое файл индекса (inpx), для чего он нужен, как его редактировать - то в первый раз раздачу надо скачивать целиком.</span> <span style="font-style: italic;">Да, понимаю, много. Долго. Далеко не всё нужно. Тем не менее, с этим придётся смириться  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> Увы, структура ежемесячных архивов библиотеки такова, что скачать <span style="font-weight: bold;">только</span> нужные архивы не представляется возможным. Потом Вы будете докачивать только новый ежемесячный архив и файл индекса. Но в первый раз придётся скачивать всё. </span> <div></div> <span style="font-weight: bold;">4. Очень рекомендую</span> обратить внимание на спойлер <span style="font-weight: bold;">&quot;Варианты MyHomeLib и другие каталогизаторы&quot;</span>. <span style="font-style: italic;">В нём Вы найдёте ссылки на другие варианты MyHomeLib и альтернативные программы для работы с библиотекой. Может пригодиться, если каталогизатор из раздачи Вас чем-то не устраивает.</span> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Вопросы и ответы"> <div></div> 1. Я когда-то скачивал (-а) раздачу Kaiser09. Нужно ли её удалять и скачивать данную сборку целиком? <div></div> <span style="font-weight: bold;"><span style="font-style: italic;">Нет, удалять ничего не нужно. Все архивы с книгами до того момента, как Кайзер прекратил обновлять свою раздачу, взяты как раз из неё. Система именования файлов также сохранена. Поэтому достаточно поставить данную раздачу на скачивание в ту же папку, куда Вы скачивали сборку Кайзера, и торрент-клиент сам докачает недостающие и/или обновлённые файлы.</span></span> <br /><br /> 2. Можно ли как-то прикрутить LibRusLib? <div></div> <span style="font-weight: bold;"><span style="font-style: italic;">Можно. Если найдётся энтузиаст, который этим займётся. Я программой LibRusLib не пользуюсь, и, соответственно, заниматься её поддержкой не планирую - ни в ближайшем, ни в каком бы то ни было другом будущем. </span></span> <br /><br /> 3. При обновлении коллекции по первому варианту пропадают &quot;избранное&quot; и прочие пользовательские данные. Что делать? <div></div> <span style="font-weight: bold;"><span style="font-style: italic;"> Сделайте резервную копию пользовательских данных перед обновлением, а после оного восстановите их. Для этого необходимо сделать следующее:   <div></div> 1. Экспортировать пользовательские данные (в случае, если были созданы группы) - Коллекция-&gt;Экспорт-&gt;Пользовательские данные <div></div> 2. Удалить старую коллекцию <div></div> 3. Создать новую коллекцию, указав путь к новому .inpx <div></div> 4. Импортировать пользовательские данные -  Коллекция-&gt;Импорт-&gt;Пользовательские данные </span></span> <br /><br /> 4.Входят ли в данную раздачу книги, заблокированные на самой Флибусте по требованию правообладателей? <div></div> <span style="font-style: italic;"><span style="font-weight: bold;">Да, входят.</span></span> <div></div> 5. Удаляются ли при обновлении какие-либо старые книги или заблокированные по требованию правообладателей? <div></div> <span style="font-style: italic;"><span style="font-weight: bold;">Нет. При обновлении происходит только добавление ежемесячного архива. Но ничего и никогда не удаляется. Исключение возможно только для временных архивов, созданных для исправления ошибок.</span></span> <div></div> 6. При попытке отправить книгу на устройство или распаковать в папку на жёстком диске MHL выдаёт сообщение &quot;Архив не найден&quot;. <div></div> <span style="font-weight: bold;"><span style="font-style: italic;">В 99 случаях из 100 причина - в неправильно указанном пути к папке с архивами. </span></span> <div></div> 7. Мой антивирус находит трояна (вирус, malware или ещё какую-то гадость) в архиве. Что делать? <div></div> <span style="font-style: italic;"><span style="font-weight: bold;">Ровным счётом ничего. Разве что сменить антивирусную программу. Дело в том, что в архивах библиотеки есть, среди всего прочего, и книги по программированию. В оных книгах содержатся примеры программного кода. На какой-то из них Ваш антивирус и реагирует. Это стопроцентно ложное срабатывание. </span></span> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Создание коллекции в MyHomeLib. Пошаговая инструкция"> <br /><br /> а) Скачиваем раздачу <span style="font-weight: bold;">полностью</span> <br /><br /> б) Распаковываем архив MyHomeLib_2_3.7z из данной раздачи <span style="text-decoration: underline;">в любую папку, на любом разделе</span>. <br /><br /> в) Распаковываем <span style="font-style: italic;">в ту же папку</span> архив MyHomeLib_latest.* (если таковой имеется) из данной раздачи или скачанный с сайта программы. <br /><br /> г) Запускаем программу MyHomeLib. <br /><br /> 1. Запускаем создание новой коллекции. <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i53.fastpic.ru/big/2013/0308/69/9dc44f45f4857631c3db6abbdc681969.png">&#10;</var></a> <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i53.fastpic.ru/big/2013/0308/dc/9a2ec860efd983aa2bb0888274fe91dc.png">&#10;</var></a> <br /><br /> 2. Выбираем тип коллекции. <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i52.fastpic.ru/big/2013/0308/63/dcd0ddbbca2f018145864696d2685163.png">&#10;</var></a> <br /><br /> 3. Указываем путь к файлу inpx из данной раздачи.  <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i53.fastpic.ru/big/2013/0308/99/f82596c21758363d10686e520db88e99.png">&#10;</var></a> <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i51.fastpic.ru/big/2013/0308/2b/43ff970dbb02f337483471ad0a40e42b.png">&#10;</var></a> <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i52.fastpic.ru/big/2013/0308/3c/a82b129c192214bf5378b18a6dec513c.png">&#10;</var></a> <br /><br /> 4. Указываем путь к папке с книгами. Это та самая папка, куда Вы скачали раздачу. К примеру, <span style="font-weight: bold;">D:\Books\fb2.Flibusta.net</span>. В данном примере - H:\fb2.Flibusta.net.  <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i54.fastpic.ru/big/2013/0308/f0/83f97e0b7278f55abdd3964129fb27f0.png">&#10;</var></a> <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i52.fastpic.ru/big/2013/0308/fa/5e00dcc1fdb7d2cdb0ffc29f8d7f56fa.png">&#10;</var></a> <br /><br /> 5. Запускаем создание коллекции.  <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i51.fastpic.ru/big/2013/0308/59/e3ac4c595747589de85990226b20f859.png">&#10;</var></a> <br /><br /> Ждём, пока не  появится приведённое ниже окно. Если у Вас достаточно современный компьютер, то процесс создания коллекции займёт не более десяти минут.  <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i53.fastpic.ru/big/2013/0308/d1/49d60411e2ea711a924f5ceea81d22d1.png">&#10;</var></a> <br /><br /> 6. Наслаждаемся  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Как скачать обновление раздачи"> <div></div> 1. Остановить раздачу в своём торрент-клиенте и удалить её вместе с торрент-файлом (в Мюторрент - пункт контекстного меню &quot;Удалить и - стереть .torrent файл&quot;) <div></div> 2. Скачать новый торрент, запустить его в клиенте вместо старого, указав папку с уже имеющимися архивами.  <div></div> 3. Если Вы всё сделали правильно - торрент-клиент при этом должен запустить хеширование (т.е. проверку) папки (при необходимости запустите хеширование вручную). По окончании этой проверки клиент начнёт скачивание только тех архивов, которых у Вас ещё нет. А имеющиеся архивы будут раздаваться  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> <div></div> <span style="font-weight: bold;">Внимание! Хеширование раздач большого объёма может длиться довольно долго - вплоть до нескольких часов.</span> <div></div> Чтобы этого избежать, можно проделать следующее: <div></div> а) При скачивании снимите отметку в списке файлов раздачи со всех файлов, кроме недостающих или обновлённых. <div></div> б) В качестве папки для скачивания укажите любой каталог, отличный от основной папки библиотеки.  <div></div> в) По завершении скачивания удалите раздачу из торрент-клиента и переместите скачанные файлы в основную папку библиотеки  <div></div> 4. Снова скачайте файл .torrent настоящей раздачи, активируйте флаговую кнопку &quot;Не проверять хэш&quot;  <div></div> <a href="http://fastpic.ru/view/51/2013/0308/f9ef24811f2724d42a82a5ba1224b790.png.html" class="postLink"><var class="postImg" title="http://i51.fastpic.ru/thumb/2013/0308/90/f9ef24811f2724d42a82a5ba1224b790.jpeg">&#10;</var></a> <br /><br /> и запустите закачку в клиенте, на сей раз выбрав все файлы.  <div></div> 5. Если всё прошло без ошибок - то всё, Вы на раздаче  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Как обновить коллекцию. Вариант 1."> <div></div> 1. Самостоятельно скачать новый ежемесячный архив и файл inpx или дождаться обновления этой раздачи, скачать означенное обновление  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> <div></div> 2. <span style="font-weight: bold;">Важно!</span> <span style="font-weight: bold;"><span style="font-style: italic;">Чтобы не потерять &quot;Избранное&quot; и прочие пользовательские данные, сделайте их резервную копию перед обновлением, а после оного восстановите их.</span></span> Для этого необходимо сделать следующее:   <div></div> Экспортировать пользовательские данные (в случае, если были созданы группы) - <span style="font-weight: bold;">Коллекция-&gt;Экспорт-&gt;Пользовательские данные</span> <br /><br /> 3. Если у Вас несколько коллекций, то сначала нужно переключиться на локальную коллекцию Флибусты (по умолчанию называется Flibusta_local) и удалить оную коллекцию из MyHomeLib следующим образом: <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i51.fastpic.ru/big/2013/0308/c6/eef07a937cbbcea03c62a35e386ebcc6.png">&#10;</var></a> <br /><br /> <a href="http://fastpic.ru/" class="postLink"><var class="postImg" title="http://i53.fastpic.ru/big/2013/0308/74/bbed1adfc8e4f1fff57ad81ba648d574.png">&#10;</var></a> <br /><br /> 4. Затем повторите процедуру создания новой коллекции.  <div></div> 5. Восстановите пользовательские данные -  <span style="font-weight: bold;">Коллекция-&gt;Импорт-&gt;Пользовательские данные</span> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Как обновить коллекцию. Вариант 2."> <div></div> 1. Добавьте в файл collections.ini следующую строчку: <div></div> <span style="font-weight: bold;">Update10=&quot;﻿Flibusta FB2 Local&quot;;&quot;&quot;;&quot;flibusta_fb2_local.info&quot;;&quot;flibusta_fb2_local.inpx&quot;;&quot;1&quot;;&quot;65536&quot;;</span> <br /><br /> 2. Создайте пустую папку <span style="font-weight: bold;">update</span> внутри каталога раздачи.  <br /><br /> 3. Скопируйте обновлённый файл inpx в папку <span style="font-weight: bold;">update</span>.  <br /><br /> 4. Укажите путь к папке <span style="font-weight: bold;">update</span> в меню <span style="font-weight: bold;">Инструменты - Настройки - Интернет - Папка с обновлениями</span>. <br /><br /> 5. В программе MyHomeLib выберите пункт &quot;Обновить коллекции&quot; в меню Инструменты.  <br /><br /> <a href="http://fastpic.ru/view/52/2013/0308/9bbd68fdecdf06134618559b28309b22.jpeg.html" class="postLink"><var class="postImg" title="http://i52.fastpic.ru/thumb/2013/0308/22/9bbd68fdecdf06134618559b28309b22.jpeg">&#10;</var></a> <br /><br /> 5. Если MyHomeLib не находит обновлений, укажите папку с inpx вручную: <div></div> <a href="http://fastpic.ru/view/89/2017/0201/c9977c8ad88200eed777a812614ab0a8.png.html" class="postLink"><var class="postImg" title="http://i89.fastpic.ru/thumb/2017/0201/a8/c9977c8ad88200eed777a812614ab0a8.jpeg">&#10;</var></a> <br /><br /> 6. Подождите, пока программа обновит коллекцию.  <br /><br /> 7. Пользуйтесь  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Для тех, кому нужны конвертеры из формата fb2"> <div></div> В раздаче присутствует файл <span style="font-weight: bold;">converters.rar</span>, который необходимо распаковать в папку с установленной программой MyHomeLib с заменой существующих файлов (к примеру, D:\MyHomelib\ ). Я постарался сделать так, чтобы все файлы сами распаковались куда нужно, но на всякий случай: путь к, например, конвертеру fb2epub должен, если использовать предыдущий пример, выглядеть как <span style="font-weight: bold;">D:\MyHomelib\converters\fb2epub</span> . <div></div> Ссылка на конвертер <span style="font-weight: bold;">fb2mobi</span>:<a href="https://github.com/rupor-github/fb2mobi/releases" class="postLink">https://github.com/rupor-github/fb2mobi/releases</a> <div></div> Универсальный конвертер, поддерживающий пакетную обработку:<a href="http://ru.hamstersoft.com/free-ebook-converter/" class="postLink">http://ru.hamstersoft.com/free-ebook-converter/</a> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Дополнительные ссылки"> <div></div> <span style="font-weight: bold;">Крайнее</span> обновление, MyHomeLib 2.3.3.829 и inpx: <div></div> <span style="font-size: 16px; line-height: normal;"><a href="https://yadi.sk/d/GSRC8t4WqxbkQw" class="postLink">https://yadi.sk/d/GSRC8t4WqxbkQw</a></span> <br /><br /> Раздача inpx отдельно: <div></div> <span style="font-size: 16px; line-height: normal;"><a href="https://booktracker.org/viewtopic.php?t=67944" class="postLink">https://booktracker.org/viewtopic.php?t=67944</a></span> <br /><br /> Дампы БД Флибусты (обновляется ежемесячно): <div></div> <span style="font-size: 16px; line-height: normal;"> <div></div> <a href="https://booktracker.org/viewtopic.php?t=73862" class="postLink">https://booktracker.org/viewtopic.php?t=73862</a></span> 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div class="sp-wrap">	<div class="sp-body" title="Варианты MyHomeLib и другие каталогизаторы"> <div></div> <a href="https://github.com/SlalomJohn/MyHomeLib" class="postLink">https://github.com/SlalomJohn/MyHomeLib</a> - вариант от SlalomJohn. Никаких закладок, майнеров и прочей лабуды. Просто рабочий, стабильный форк.  <br /><br /> <a href="https://alex80.github.io/mhl/" class="postLink">https://alex80.github.io/mhl/</a> - вариант от Alex80. В основном ориентирован на онлайн-обновления. <br /><br /> <a href="https://github.com/Dicur3x/MyHomeLib/releases" class="postLink">https://github.com/Dicur3x/MyHomeLib/releases</a> - Русская версия MyHomeLib от <span style="font-weight: bold;">Dicur3x</span> на основе последних изменений из оф. репозитория + собственные наработки и улучшения: исправлен ряд критических ошибок, ускорен импорт и обработка архивов, а также собраны готовые варианты для x32 и x64. Работает и с расширенными inpx, может выгружать без проблем не только fb2, но и прочие форматы, которые раньше могли выгружаться с ошибками. <div></div> Установка не требуется, достаточно распаковать архив и запустить программу. <br /><br /> <a href="https://github.com/heimdallr/books/releases" class="postLink">https://github.com/heimdallr/books/releases</a> - каталогизатор Flibrary от <span style="font-weight: bold;">HeimdallrNSK</span> <br /><br /> <a href="https://github.com/bookpauk/inpx-web" class="postLink">https://github.com/bookpauk/inpx-web</a> - каталогизатор с веб-интерфейсом <br /><br /> <a href="https://github.com/tolid/inpx-web/tree/ProjectS" class="postLink">https://github.com/tolid/inpx-web/tree/ProjectS</a> - форк inpx-web с возможностью на лету подключать конвертацию в epub и mobi. 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <span style="font-weight: bold;"><span style="color: darkred;">Отдельная и огромная благодарность:</span></span> <br /><br /> Уважаемому <span style="font-weight: bold;">Kaiser09</span> - за грандиозный труд по созданию исходной раздачи. <br /><br /> Уважаемому <span style="font-weight: bold;">KaraBy</span> - за не менее грандиозный труд по созданию ежемесячных архивов.  <br /><br /> Уважаемому <span style="font-weight: bold;">Tantalas11</span> - за большущую работу по созданию inpx и ежемесячных архивов. <div class="sp-wrap">	<div class="sp-body" title="История обновлений"> <div></div> 01.04.2013. Добавлен архив за март 2013 года: f.fb2-314958-318554.zip. Обновлён inpx-файл.  <div></div> 03.05.2013. Добавлен архив за апрель 2013 года: f.fb2-318555-322393.zip.  Файл inpx перенесён в папку update. В раздачу добавлена обновлённая версия MyHomeLib - 2.1.5.786.  <div></div> 04.06.2013. Добавлен архив за май 2013 года: f.fb2-322394-325325.zip.  Файл inpx возвращён на прежнее место. <div></div> 23.07.2013. Добавлен архив за июнь 2013 года: f.fb2-325326-329045.zip.  Файл inpx обновлён. <div></div> 19.08.2013. Добавлен архив за июль 2013 года: f.fb2-329046-332167.zip.  Файл inpx обновлён. <div></div> 04.09.2013. Добавлен архив за август 2013 года: f.fb2-332168-335440.zip.  Файл inpx обновлён. <div></div> 04.10.2013. Добавлен архив за сентябрь 2013 года: f.fb2-335441-338879.zip. Обновлены файл inpx и версия MyHomeLib. <div></div> 01.11.2013. Добавлен архив за октябрь 2013 года: f.fb2-338880-342953.zip.  Файл inpx обновлён. <div></div> 01.12.2013. Добавлен архив за ноябрь 2013 года: f.fb2-342954-346561.zip.  Файл inpx обновлён. Обновлена версия конвертера fb2pdf. <div></div> 01.01.2014. Добавлен архив за декабрь 2013 года: f.fb2-346562-349246.zip.  Файл inpx обновлён. <div></div> 01.02.2014. Добавлен архив за январь 2014 года: f.fb2-349247-352349.zip.  Файл inpx обновлён. Программа MyHomeLib обновлена до версии 2.1.5.800.  <div></div> 01.03.2014. Добавлен архив за февраль 2014 года: f.fb2-352350-355443.zip.  Файл inpx обновлён. <div></div> 01.04.2014. Добавлен архив за март 2014 года: f.fb2-355444-358535.zip.  Файл inpx обновлён.  <div></div> 01.05.2014. Добавлен архив за апрель 2014 года: f.fb2-358536-361574.zip.  Файл inpx обновлён. Программа MyHomeLib обновлена до версии 2.2.0.811 <div></div> 03.06.2014. Добавлен архив за май 2014 года: f.fb2-361575-365133.zip.  Файл inpx обновлён. Программа MyHomeLib обновлена до версии 2.2.0.814  <div></div> 04.07.2014. Добавлен архив за июнь 2014 года:f.fb2-365134-368728.zip. Файл inpx обновлён. Программа MyHomeLib обновлена до версии 2.2.0.817. <div></div> 06.08.2014. Добавлен архив за июль 2014 года:f.fb2-368729-372448.zip. Файл inpx обновлён.  <div></div> 06.09.2014. Добавлен архив за август 2014 года:f.fb2-372449-375702.zip. Файл inpx обновлён.  <div></div> 01.10.2014. Добавлен архив за сентябрь 2014 года:f.fb2-375703-379004.zip. Файл inpx обновлён.  <div></div> 01.11.2014. Добавлен архив за октябрь 2014 года:f.fb2-379005-382982.zip. Файл inpx обновлён.  <div></div> 01.12.2014. Добавлен архив за ноябрь 2014 года: f.fb2-382983-386286.zip. Файл inpx обновлён. <div></div> 01.01.2015. Добавлен архив за декабрь 2014 года: f.fb2-386287-389890.zip. Файл inpx обновлён. <div></div> 01.02.2015. Добавлен архив за январь 2015 года: f.fb2-389891-393144.zip. Файл inpx обновлён. <div></div> 01.03.2015. Добавлен архив за февраль 2015 года:f.fb2-393145-396346.zip. Файл inpx обновлён. <div></div> 01.04.2015. Добавлен архив за март 2015 года:f.fb2-396347-399579.zip. Файл inpx обновлён. <div></div> 01.05.2015. Добавлен архив за апрель 2015 года:f.fb2-399580-402551.zip. Файл inpx обновлён. <div></div> 06.06.2015. Архив за апрель 2015 года:f.fb2-399580-402551.zip заменён на аналогичный из раздачи Tantalas11. Добавлен архив f.fb2-402552-406401.zip. Файл inpx обновлён. Программа MyHomeLib обновлена до версии 2.2.0.822.  <div></div> 01.07.2015. Добавлен архив f.fb2-406402-412295.zip. Файл inpx обновлён. <div></div> 01.09.2015. Добавлены архивы f.fb2-412296-416023.zip, f.fb2-416024-418827.zip. Файл inpx обновлён. <div></div> 01.10.2015. Добавлен архив f.fb2-418828-421829.zip. Файл inpx обновлён. <div></div> 01.11.2015. Добавлен архив f.fb2-421830-425050.zip. Файл inpx обновлён. <div></div> 01.12.2015. Добавлен архив f.fb2-425051-428054.zip. Файл inpx обновлён. <div></div> 01.01.2016. Добавлен архив f.fb2-428055-430932.zip. Файл inpx обновлён. <div></div> 01.02.2016. Добавлен архив f.fb2-430933-433654.zip. Файл inpx обновлён. <div></div> 01.03.2016. Добавлен архив f.fb2-433655-437059.zip. Файл inpx обновлён. <div></div> 01.04.2016. Добавлены архивы f.fb2-437060-440800.zip и d.fb2-009373-367300.zip. Файл inpx обновлён. <div></div> 01.05.2016. Добавлен архив f.fb2-440801-444899.zip. Файл inpx обновлён. <div></div> 02.06.2016. Добавлен архив f.fb2-444900-449234.zip (большое спасибо <span style="font-weight: bold;">yanusbeda</span>). Файл inpx обновлён. <div></div> 01.07.2016. Добавлен архив f.fb2-449235-452905.zip. Файл inpx обновлён. <div></div> 01.08.2016. Добавлен архив f.fb2-452906-456072.zip. Файл inpx обновлён. <div></div> 01.09.2016. Добавлен архив f.fb2-456073-459343.zip. Файл inpx обновлён. <div></div> 01.10.2016. Добавлен архив f.fb2-459344-462296.zip. Файл inpx обновлён. <div></div> 01.11.2016. Добавлен архив f.fb2-462297-464694.zip. Файл inpx обновлён. <div></div> 01.12.2016. Добавлен архив f.fb2-464695-467681.zip. Файл inpx обновлён. <div></div> 01.01.2017. Добавлен архив f.fb2-467682-471133.zip. Файл inpx обновлён. <div></div> 01.02.2017. Добавлен архив f.fb2-471134-473832.zip. Файл inpx обновлён. <div></div> 01.03.2017. Добавлен архив f.fb2-473833-476870.zip. Файл inpx обновлён. <div></div> 01.04.2017. Добавлен архив f.fb2-476871-480576.zip. Файл inpx обновлён. <div></div> 01.05.2017. Добавлен архив f.fb2-480577-484748.zip. Файл inpx обновлён. <div></div> 03.06.2017. Добавлен архив f.fb2-484749-489359.zip. (спасибо <span style="font-weight: bold;">yanusbeda</span>) Файл inpx обновлён. <div></div> 01.07.2017. Добавлен архив f.fb2-489360-492346.zip. Файл inpx обновлён. <div></div> 02.08.2017. Добавлен архив f.fb2-492347-495618.zip (спасибо <span style="font-weight: bold;">yanusbeda</span>). Файл inpx обновлён. <div></div> 01.09.2017. Добавлен архив f.fb2-495619-497807.zip. Файл inpx обновлён. <div></div> 01.10.2017. Добавлен архив f.fb2-497808-499888.zip. Файл inpx обновлён. <div></div> 01.11.2017. Добавлен архив f.fb2-499889-502688.zip. Файл inpx обновлён. <div></div> 01.12.2017. Добавлен архив f.fb2-502689-505100.zip. Файл inpx обновлён. <div></div> 01.01.2018. Добавлен архив f.fb2-505101-507580.zip. Файл inpx обновлён. <div></div> 01.02.2018. Добавлен архив f.fb2-507581-510525.zip. Файл inpx обновлён. <div></div> 01.03.2018. Добавлен архив f.fb2-510526-513033.zip. Файл inpx обновлён. Изменён converters.rar. <div></div> 01.04.2018. Добавлен архив f.fb2-513034-516388.zip. Файл inpx обновлён. <div></div> 01.05.2018. Добавлен архив f.fb2-516389-519153.zip. Файл inpx обновлён. Обновлена программа MyHomeLib. <div></div> 01.06.2018. Добавлен архив f.fb2-519154-522151.zip. Файл inpx обновлён. Обновлена программа MyHomeLib. <div></div> 01.07.2018. Добавлен архив f.fb2-522152-524140.zip. Файл inpx обновлён. <div></div> 01.08.2018. Добавлен архив f.fb2-524141-526015.zip. Файл inpx обновлён. <div></div> 01.09.2018. Добавлен архив f.fb2-526016-527799.zip. Файл inpx обновлён. Обновлена программа MyHomeLib. <div></div> 01.10.2018. Добавлен архив f.fb2-527800-529886.zip. Файл inpx обновлён. <div></div> 01.11.2018. Добавлен архив f.fb2-529887-532451.zip. Файл inpx обновлён. <div></div> 01.12.2018. Добавлен архив f.fb2-532452-534919.zip. Файл inpx обновлён. <div></div> 01.01.2019. Добавлен архив f.fb2-534920-537169.zip. Файл inpx обновлён. <div></div> 01.02.2019. Добавлен архив f.fb2-537170-539765.zip. Файл inpx обновлён. <div></div> 01.03.2019. Добавлен архив f.fb2-539766-542846.zip. Файл inpx обновлён. <div></div> 01.04.2019. Добавлен архив f.fb2-542847-547061.zip. Файл inpx обновлён. <div></div> 01.05.2019. Добавлен архив f.fb2-547062-550755.zip. Файл inpx обновлён. <div></div> 01.06.2019. Добавлен архив f.fb2-550756-552903.zip. Файл inpx обновлён. <div></div> 01.07.2019. Добавлен архив f.fb2-552904-554452.zip. Файл inpx обновлён. <div></div> 01.08.2019. Добавлен архив f.fb2-554453-556317.zip. Файл inpx обновлён. <div></div> 01.09.2019. Добавлен архив f.fb2-556318-558302.zip. Файл inpx обновлён. <div></div> 01.10.2019. Добавлен архив f.fb2-558303-560513.zip. Файл inpx обновлён. <div></div> 01.11.2019. Добавлен архив f.fb2-560514-564403.zip. Файл inpx обновлён. <div></div> 01.12.2019. Добавлен архив f.fb2-564404-566823.zip. Файл inpx обновлён. <div></div> 01.01.2020. Добавлен архив f.fb2-566824-569505.zip. Файл inpx обновлён. <div></div> 01.02.2020. Добавлен архив f.fb2-569506-572383.zip. Файл inpx обновлён. <div></div> 01.03.2020. Добавлен архив f.fb2-572384-575485.zip. Файл inpx обновлён. <div></div> 01.04.2020. Добавлен архив f.fb2-575486-577874.zip. Файл inpx обновлён. <div></div> 01.05.2020. Добавлен архив f.fb2-577875-580713.zip. Файл inpx обновлён. <div></div> 01.06.2020. Добавлен архив f.fb2-580714-583735.zip. Файл inpx обновлён. <div></div> 03.09.2020. Добавлены архивы f.fb2-583736-586103.zip, f.fb2-586104-588782.zip, f.fb2-588783-591755.zip. Файл inpx обновлён. <div></div> 01.10.2020. Добавлен архив f.fb2-591756-597992.zip. Файл inpx обновлён. <div></div> 02.11.2020. Добавлен архив f.fb2-597993-600961.zip. Файл inpx обновлён. <div></div> 01.12.2020. Добавлен архив f.fb2-600962-603842.zip. Файл inpx обновлён. <div></div> 01.01.2021. Добавлен архив f.fb2-603843-606608.zip. Файл inpx обновлён. <div></div> 01.02.2021. Добавлен архив f.fb2-606609-609591.zip. Файл inpx обновлён. <div></div> 01.03.2021. Добавлен архив f.fb2-609592-612034.zip. Файл inpx обновлён. <div></div> 01.04.2021. Добавлен архив f.fb2-612035-615772.zip. Файл inpx обновлён. Программа MyHomeLib обновлена до версии 2.3.3.829. <div></div> 01.05.2021. Добавлен архив f.fb2-615773-619168.zip. Файл inpx обновлён. <div></div> 01.06.2021. Добавлен архив f.fb2-619169-622179.zip. Файл inpx обновлён. <div></div> 01.07.2021. Добавлен архив f.fb2-622180-626209.zip. Файл inpx обновлён. Архив MyHomeLib переделан в формат RAR. <div></div> 01.08.2021. Добавлен архив f.fb2-626210-631518.zip. Файл inpx обновлён. <div></div> 01.09.2021. Добавлен архив f.fb2-631519-634744.zip. Файл inpx обновлён. <div></div> 05.10.2021. Добавлен архив f.fb2-634745-637734.zip (спасибо за помощь <span style="font-weight: bold;">yanusbeda</span>). Файл inpx обновлён. <div></div> 02.11.2021. Добавлен архив f.fb2-637735-641018.zip. Файл inpx обновлён. Обновлён список жанров FB2 в архиве MHL. <div></div> 01.12.2021. Добавлен архив f.fb2-641019-643928.zip. Файл inpx обновлён. <div></div> 01.01.2022. Добавлен архив f.fb2-643929-647058.zip. Файл inpx обновлён. Обновлён список жанров FB2 в архиве MHL. <div></div> 01.02.2022. Добавлен архив f.fb2-647059-650565.zip. Файл inpx обновлён. <div></div> 01.03.2022. Добавлен архив f.fb2-650566-655205.zip. Файл inpx обновлён. <div></div> 01.04.2022. Добавлен архив f.fb2-655206-658152.zip. Файл inpx обновлён. <div></div> 01.05.2022. Добавлен архив f.fb2-658153-661522.zip. Файл inpx обновлён. <div></div> 01.06.2022. Добавлен архив f.fb2-661523-667727.zip. Файл inpx обновлён. <div></div> 01.09.2022. Добавлены архивы f.fb2-667728-674574.zip, f.fb2-674575-679328.zip, f.fb2-679329-684136.zip. Файл inpx обновлён. Большое спасибо <span style="font-weight: bold;">yanusbeda</span> за то, что подхватил знамя в летние месяцы  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> <div></div> 01.10.2022. Добавлен архив f.fb2-684137-690572.zip. Файл inpx обновлён. Контрольные суммы архивов перемещены в раздачу - файл flibusta_fb2.md5. <div></div> 01.11.2022. Добавлен архив f.fb2-690573-695154.zip. Файл inpx обновлён. <div></div> 01.12.2022. Добавлен архив f.fb2-695155-699606.zip. Файл inpx обновлён. <div></div> 01.01.2023. Добавлен архив f.fb2-699612-704034.zip. Файл inpx обновлён. <div></div> 01.02.2023. Добавлен архив f.fb2-704035-708479.zip. Файл inpx обновлён. <div></div> 01.03.2023. Добавлен архив f.fb2-708480-712241.zip. Файл inpx обновлён. Архив MHL обновлён до версии 2.3.4.836. Формат изменён на 7z. <div></div> 01.04.2023. Добавлен архив f.fb2-712242-720343.zip. Файл inpx обновлён. <div></div> 01.05.2023. Добавлен архив f.fb2-720344-729585.zip. Файл inpx обновлён. Обновлён архив MHL. <div></div> 01.06.2023. Добавлен архив f.fb2-729586-734723.zip. Файл inpx обновлён. <div></div> 01.09.2023. Добавлены архивы f.fb2-734724-739321.zip, f.fb2-739322-743372.zip (спасибо <span style="font-weight: bold;">yanusbeda</span>), f.fb2-743373-747052.zip. Файл inpx обновлён. <div></div> 01.10.2023. Добавлен архив f.fb2-747053-750651.zip. Файл inpx обновлён. <div></div> 01.11.2023. Добавлен архив f.fb2-750652-754753.zip. Файл inpx обновлён. Убран файл user.dbs2 из архива MHL. <div></div> 01.12.2023. Добавлен архив f.fb2-754754-759835.zip. Файл inpx обновлён. <div></div> 01.01.2024. Добавлен архив f.fb2-759836-765669.zip. Файл inpx обновлён. <div></div> 01.02.2024. Добавлен архив f.fb2-765670-770050.zip. Файл inpx обновлён. <div></div> 01.03.2024. Добавлен архив f.fb2-770051-774149.zip. Файл inpx обновлён. <div></div> 01.04.2024. Добавлен архив f.fb2-774150-778576.zip. Файл inpx обновлён. <div></div> 01.05.2024. Добавлен архив f.fb2-778577-783567.zip. Файл inpx обновлён. По многочисленным просьбам трудящихся, версия MyHomeLib в раздаче снижена до 2.3.3.829. Эта версия последняя, в которой не возникает проблем с извлечением книг из архивов.  <div></div> 01.06.2024. Добавлен архив f.fb2-783568-787399.zip. Файл inpx обновлён. <div></div> 01.07.2024. Добавлен архив f.fb2-787400-791175.zip. Файл inpx обновлён. Обновлён список жанров в архиве MHL. <div></div> 01.08.2024. Добавлен архив f.fb2-791176-794180.zip. Файл inpx обновлён. В архив converters.rar добавлены недостающие файлы - спасибо <span style="font-weight: bold;">Hibor</span>. <div></div> 01.09.2024. Добавлен архив f.fb2-794181-797606.zip. Файл inpx обновлён. <div></div> 01.10.2024. Добавлен архив f.fb2-797607-800800.zip Файл inpx обновлён. В архив converters.rar добавлен конвертер fb2mobi. <div></div> 01.11.2024. Добавлен архив f.fb2-800801-804063.zip. Файл inpx обновлён. <div></div> 01.12.2024. Добавлен архив f.fb2-804064-807907.zip. Файл inpx обновлён. <div></div> 01.01.2025. Добавлен архив f.fb2-807908-811193.zip. Файл inpx обновлён. <div></div> 01.02.2025. Добавлен архив f.fb2-811194-815075.zip. Файл inpx обновлён. <div></div> 01.03.2025. Добавлен архив f.fb2-815076-818518.zip. Файл inpx обновлён. <div></div> 17.04.2025. Добавлен архив f.fb2-818519-822260.zip. Файл inpx обновлён. <div></div> 12.05.2025. Добавлен архив f.fb2-822261-826220.zip. Файл inpx обновлён. <div></div> 01.06.2025. Добавлен архив f.fb2-826221-829529.zip. Файл inpx обновлён. <div></div> 01.07.2025. Добавлен архив f.fb2-829530-832481.zip. Файл inpx обновлён. <div></div> 01.08.2025. Добавлен архив f.fb2-832482-838586.zip. Файл inpx обновлён. <div></div> 01.09.2025. Добавлен архив f.fb2-838587-841876.zip. Файл inpx обновлён. <div></div> 01.10.2025. Добавлен архив f.fb2-841877-844295.zip. Файл inpx обновлён. <div></div> 01.11.2025. Добавлен архив f.fb2-844296-847579.zip. Файл inpx обновлён. <div></div> 01.12.2025. Добавлен архив f.fb2-847580-851189.zip. Файл inpx обновлён. <div></div> 01.01.2026. Добавлен архив f.fb2-851190-854359.zip. Файл inpx обновлён. <div></div> 01.02.2026. Добавлен архив f.fb2-854360-858242.zip. Файл inpx обновлён. В архиве MHL изменён список жанров. <div></div> 01.03.2026. Добавлен архив f.fb2-858243-862058.zip. Файл inpx обновлён. В архиве MHL поправлен список жанров. Также добавлен myhomelib2.ini для спокойствия параноиков. <div></div> 01.04.2026. Добавлен архив f.fb2-862059-866064.zip. Файл inpx обновлён. <div></div> 01.05.2026. Добавлен архив f.fb2-866065-870215.zip. Файл inpx обновлён. <div></div> 01.06.2026. Добавлен архив f.fb2-870216-875652.zip. Файл inpx обновлён. <div></div> 01.07.2026. Добавлен архив f.fb2-875653-879581.zip. Файл inpx обновлён. <div></div> 01.08.2026. Добавлен архив f.fb2-879582-883394.zip. Файл inpx обновлён. <div></div> 08.09.2026. Добавлен архив f.fb2-883395-887685.zip. Файл inpx обновлён (огромное спасибо <span style="font-weight: bold;">slade60</span>). <div></div> 03.10.2026. Добавлен архив f.fb2-887686-891322.zip (огромное спасибо <span style="font-weight: bold;">yanusbeda</span>). Файл inpx обновлён. 	</div><!--/spoiler-body--></div><!--/spoiler-wrap--> <div style="text-align: center;"><var class="postImg" title="https://i6.imageban.ru/out/2025/06/16/6cbf96ab8afef68502af4525a6be200c.png">&#10;</var></div> <br /><br /> <div style="text-align: center;"><span style="color: #006699;"><span style="font-size: 20px; line-height: normal;"><span style="font-weight: bold;">03.10.2026. Раздача обновлена. Пожалуйста, перекачайте торрент-файл. </span></span></span> <br /><br /> <span style="font-weight: bold;">Добавлен архив f.fb2-887686-891322.zip (огромное спасибо <span style="font-style: italic;">yanusbeda</span>). Файл inpx обновлён. </span> <div></div> </div> <br /><br /> <div style="text-align: center;"><var class="postImg" title="https://i6.imageban.ru/out/2025/06/16/6cbf96ab8afef68502af4525a6be200c.png">&#10;</var></div> <br /><br /> <var class="postImg" title="http://i53.fastpic.ru/big/2013/0324/ec/9e2f3bb29dff8ae9afcba7f1eb0602ec.gif">&#10;</var>  
+
+
+<div>
+   <fieldset class="attach">
+     <legend>Download</legend>
+       <div class="attach_link guest">
+       <a href="magnet:?xt=urn:btih:4B49E7E4F0AC197E778CAE631167556A123B3E65&tr=http%3A%2F%2Fbt.booktracker.work%2Fann%3Fmagnet" class="magnet-link" data-topic_id="46979">
+       <img src="templates/default/images/icon_magnet_16_1.png" alt="">Скачать раздачу по magnet-ссылке</a> &middot; 541,46&nbsp;GB</div>
+       <div class="attach_comment med">
+       <div>
+Для скачивания <b>.torrent</b> файлов необходима
+<a href="profile.php?mode=register" target="_blank"><b>регистрация</b></a>
+       </div>
+       <div class="bold">
+
+       <a href="viewtopic.php?t=6"><b>Как скачивать</b></a> &nbsp; &middot; &nbsp;
+       <a href="viewtopic.php?t=6"><b>Что такое torrent (торрент)</b></a><!--&nbsp; &middot; &nbsp;-->
+       </div>
+       </div>
+    <div class="bold tCenter mrg_8">
+Сайт не распространяет и не хранит электронные версии произведений, а лишь предоставляет доступ к создаваемому
+пользователями каталогу ссылок на торрент-файлы, которые содержат только списки хеш-сумм
+    </div>
+
+     </fieldset>
+</div>
+
+
+</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_114090" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="114090"></a>	    <p class="nick">Старпом</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><span style="font-weight: bold;">vlbeznosov</span> <div></div> Спасибо!   <img class="smile" src="images/smiles/ay.gif" alt="ay" align="absmiddle" border="0" /></div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_114094" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="114094"></a>	    <p class="nick">Melody</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><span style="font-weight: bold;">vlbeznosov</span> <div></div> С почином! Так держать!  <img class="smile" src="images/smiles/ay.gif" alt="ay" align="absmiddle" border="0" /></div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_114110" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="114110"></a>	    <p class="nick">RUSIVAN</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body">заждались-то как. Спасибо.</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_114114" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="114114"></a>	    <p class="nick">ksv1</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body">Поддержу раздачу.</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_114128" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="114128"></a>	    <p class="nick">Crystal</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body">Спасибо всем на  добром слове! Читайте на здоровье  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /></div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_114171" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="114171"></a>	    <p class="nick">Eoley</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><span style="font-weight: bold;">vlbeznosov</span>, спасибо. <div></div> хорошее, правильное дело делаете. поддержу.</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115117" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="115117"></a>	    <p class="nick">vict07</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body">Большое спасибо !   <img class="smile" src="images/smiles/ay.gif" alt="ay" align="absmiddle" border="0" /></div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115294" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="115294"></a>	    <p class="nick">Aleksey.K</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body">Спасибо большое за огромный труд!</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115334" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="115334"></a>	    <p class="nick">Crystal</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><span style="font-weight: bold;">vict07</span> <div></div> <span style="font-weight: bold;">Aleksey.K</span> <div></div> <span style="font-weight: bold;">Eoley</span> <br /><br /> Спасибо и вам на добром слове. Однако вашу благодарность адресую в первую  очередь на счёт <span style="font-weight: bold;">KaraBy</span> и <span style="font-weight: bold;">Tantalas11</span> - ибо упомянутые пользователи делают ежемесячный архив и inpx, соответственно, а я только свожу всё воедино.  <br /><br /> Ещё хотелось бы отметить, что опрос в теме создан не просто так. Подумываю над тем, чтобы поддерживать и полный вариант Флибусты. Но решил выяснить, а надо ли это кому-нибудь вообще? <div></div> Пока получается, что не очень... И да, если всё-таки дойдёт дело до реанимации полного варианта, то надо, чтобы кто-нибудь научил меня создавать inpx для него.</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115343" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="115343"></a>	    <p class="nick">Melody</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><span style="font-weight: bold;">vlbeznosov</span> <div></div> Уж кого-кого, а учителей тут много. Если решите заняться полной коллекцией Флибусты - стучите в личку, с inpx разберёмся  <img class="smile" src="images/smiles/ad.gif" alt="ad" align="absmiddle" border="0" /></div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115480" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="115480"></a>	    <p class="nick">Eoley</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><div class="q-wrap">	<p class="q-head"><b>vlbeznosov</b> писал(а):</p>	<div class="q">Подумываю над тем, чтобы поддерживать и полный вариант Флибусты. Но решил выяснить, а надо ли это кому-нибудь вообще? <div></div> Пока получается, что не очень... 	<div class="clear"></div>	</div><!--/q--></div><!--/q_wrap--> Просто в эту тему заходят за &quot;только fb2&quot;. Если бы такой опрос был в теме &quot;Библиотека Flibusta.net [fb2&amp;usr]&quot;, результат был бы противоположным, наверное ;) <div></div> Мне, например, жалко лишних 150 гигов под pdf и djvu, большинство из которых я никогда не открою. так и проголосовал.</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115488" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="115488"></a>	    <p class="nick">Aleksey.K</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><div class="q-wrap">	<p class="q-head"><b>vlbeznosov</b> писал(а):</p>	<div class="q">Подумываю над тем, чтобы поддерживать и полный вариант Флибусты. Но решил выяснить, а надо ли это кому-нибудь вообще? <div></div> Пока получается, что не очень... 	<div class="clear"></div>	</div><!--/q--></div><!--/q_wrap--> Еще думаю проблема в скорости, мне например поднять 150 гигов уже сложновато, да и ФБ2 читать можно с чего угодно,я например со смартфона читаю, как наверно многие</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115536" class="row2">
+<tr>
+	<td class="poster_info td1"><a name="115536"></a>	    <p class="nick">Crystal</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body"><span style="font-weight: bold;">Eoley</span> <div></div> Ну в той теме я опрос создать не могу - по чисто техническим причинам  <img class="smile" src="images/smiles/icon_smile.gif" alt="Smile" align="absmiddle" border="0" /> А здесь он действительно не вполне уместен. Однако кому-то - пусть немногим, но всё же - полный вариант нужен.  <div></div> Так что будем поглядеть - одно-два обновления этой раздачи сделаю, тогда будет понятно, потяну ли я ещё и Fb2 + usr. <div class="q-wrap">	<p class="q-head"><b>Цитата:</b></p>	<div class="q"> да и ФБ2 читать можно с чего угодно,я например со смартфона читаю, как наверно многие 	<div class="clear"></div>	</div><!--/q--></div><!--/q_wrap--> Ну, не совсем так. Моя Sony PRS-950 fb2, к примеру, не поддерживает. Если, конечно, прошивку от Ebook Applications не поставить. А так - epub ей подавай. Хорошо хоть конвертер есть, можно прямо из MyHomeLib в нужный формат преобразовывать.</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+<tbody id="post_115548" class="row1">
+<tr>
+	<td class="poster_info td1"><a name="115548"></a>	    <p class="nick">forhernja</p>
+	</td>
+	<td class="message td2" rowspan="2">
+		<div class="post_wrap">
+			<div class="post_body">Спасибо огромное, сделал все по инструкции, все отлично!</div><!--/post_body-->
+		</div><!--/post_wrap-->
+	</td>
+</tr>
+<tr>
+	<td class="poster_btn td3">
+	</td>
+</tr>
+</tbody>
+
+
+</table><!--/topic_main-->
+
+
+<table id="pagination" class="topic" cellpadding="0" cellspacing="0">
+<tr>
+	<td class="nav pad_6 row2">
+		<p style="float: left">Страница <b>1</b> из <b>295</b></p>
+		<p style="float: right">Страницы:&nbsp;&nbsp;<b>1</b>, <a href="viewtopic.php?t=46979&amp;start=15">2</a>, <a href="viewtopic.php?t=46979&amp;start=30">3</a>&nbsp;...&nbsp;<a href="viewtopic.php?t=46979&amp;start=4380">293</a>, <a href="viewtopic.php?t=46979&amp;start=4395">294</a>, <a href="viewtopic.php?t=46979&amp;start=4410">295</a>&nbsp;&nbsp;<a href="viewtopic.php?t=46979&amp;start=15">След.</a></p>
+	</td>
+</tr>
+</table><!--/pagination-->
+
+
+<table class="topic" cellpadding="0" cellspacing="0">
+<tr>
+	<td class="catBottom med">
+	<form method="post" action="viewtopic.php?t=46979&amp;start=0">
+		Показать сообщения: 
+<select  name="postdays" id="postdays">
+		<option selected="selected"  value="0">&nbsp;все сообщения&nbsp;</option>
+		<option value="1">&nbsp;за последний день&nbsp;</option>
+		<option value="7">&nbsp;за последние 7 дней&nbsp;</option>
+		<option value="14">&nbsp;за последние 2 недели&nbsp;</option>
+		<option value="30">&nbsp;за последний месяц&nbsp;</option>
+		<option value="90">&nbsp;за последние 3 месяца&nbsp;</option>
+		<option value="180">&nbsp;за последние 6 месяцев&nbsp;</option>
+		<option value="364">&nbsp;за последний год&nbsp;</option>
+</select>
+&nbsp;
+		
+<select  name="postorder" id="postorder">
+		<option selected="selected"  value="asc">&nbsp;Начиная со старых&nbsp;</option>
+		<option value="desc">&nbsp;Начиная с новых&nbsp;</option>
+</select>
+&nbsp;
+		<input type="submit" value="Перейти" class="lite" name="submit" />
+	</form>
+	</td>
+</tr>
+</table>
+
+<table cellpadding="0" class="w100" style="padding-top: 2px;">
+<tr>
+	<td valign="top">
+		<a href="posting.php?mode=reply&amp;t=46979"><img src="templates/default/images/lang_russian/reply.gif" alt="Ответить на тему" /></a>
+	</td>
+	<td class="nav w100" style="padding-left: 8px;">
+		<a href="./index.php">Главная<!--Книжный трекер--></a> <em>&raquo;</em> <a href="index.php?c=18">Архивы библиотек</a>
+		 <em>&raquo;</em>&nbsp;<a href="viewforum.php?f=245">Библиотека Флибуста</a>		<em>&raquo;</em>&nbsp;<a href="viewforum.php?f=256">Полные сборки библиотеки Флибуста</a>
+	</td>
+</tr>
+</table>
+
+<table width="100%">
+<tr>
+	<td width="40%" valign="top" nowrap="nowrap"><span class="small"></span><br />
+	<div class="small">
+	</div>
+	</td>
+</tr>
+</table>
+
+	</div><!--/main_content_wrap-->
+	</td><!--/main_content-->
+
+	
+	</tr></table>
+	</div>
+	<!--/page_content-->
+
+	<!--page_footer-->
+	<div id="page_footer">
+
+					<table width="100%" border="0" cellspacing="0" cellpadding="0" align="center">
+<tr>
+	<td align="center"></td>
+</tr>
+</table>		
+		<div class="clear"></div>
+
+		<br /><br />
+
+				<div class="med bold tCenter">
+			<a href="misc.php?do=info&show=user_agreement" onclick="window.open(this.href, '', InfoWinParams); return false;">Пользовательское Соглашение</a>
+						<span class="normal">&nbsp;|&nbsp;</span>
+			<a href="misc.php?do=info&show=copyright_holders" onclick="window.open(this.href, '', InfoWinParams); return false;">Для правообладателей</a>
+								</div>
+		<br />
+		
+		
+		<div class="copyright tleft" align="center">
+			Powered by TorrentPier &copy; <strong>Meithar</strong>, RoadTrain, Pandora <br />
+			Based on phpBB &copy; phpBB Group <br />
+ 		</div>
+
+	</div>
+	<!--/page_footer-->
+
+
+	</div><!--/body_container-->
+
+	</body>
+	</html>

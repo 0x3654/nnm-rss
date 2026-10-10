@@ -16,6 +16,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -26,6 +27,53 @@ import (
 )
 
 var nnmBase = env("NNM_BASE", "https://nnmclub.to")
+
+// nnmPrefix — канонический префикс NNM (скрипты живут в /forum); чужие
+// TorrentPier-трекеры хранят его в Sub.Site (у booktracker — корень)
+func nnmPrefix() string { return nnmBase + "/forum" }
+
+// siteOrDefault — префикс трекера из строки Site подписки ("" = NNM)
+func siteOrDefault(site string) string {
+	if site != "" {
+		return site
+	}
+	return nnmPrefix()
+}
+
+// sitePrefix — префикс трекера подписки: без /forum-пути и слэша на конце
+func sitePrefix(s *Sub) string {
+	if s.Site != "" {
+		return s.Site
+	}
+	return nnmPrefix()
+}
+
+// siteTag — метка сайта в guid'ах чужих трекеров: первый лейбл хоста без
+// точек («booktracker.org» → «booktracker»); NNM guid'ы не меняем (история
+// клиентов), поэтому для дефолта пусто
+func siteTag(site string) string {
+	if site == "" {
+		return ""
+	}
+	u, err := url.Parse(site)
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	label := strings.SplitN(u.Hostname(), ".", 2)[0]
+	if !regexp.MustCompile(`^[a-z0-9-]{3,20}$`).MatchString(label) {
+		return ""
+	}
+	return label
+}
+
+// topicKey — ключ резолв-кэша: NNM-дефолт хранит прежний формат (тёплый
+// дисковый кэш), чужие сайты — с префиксом, id разных трекеров не сталкиваются
+func topicKey(site string, id int) string {
+	if site == "" {
+		return fmt.Sprintf("topic:%d", id)
+	}
+	return fmt.Sprintf("topic:%s|%d", site, id)
+}
 
 const nnmUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " +
 	"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
@@ -99,7 +147,7 @@ var hashNameYearRe = regexp.MustCompile(`^(.*?)/.*?[( ]((19|20)\d{2})`)
 
 func hashPoster(title string) string {
 	if id := searchTopicID(title); id > 0 {
-		if rel, err := resolveRelease(id); err == nil {
+		if rel, err := resolveRelease("", id); err == nil { // поиск шёл по NNM
 			return rel.Poster
 		}
 	}
@@ -307,6 +355,7 @@ var (
 // нет), поэтому единица подписки — текущая раздача темы.
 type Release struct {
 	Hash   string
+	Title  string // название темы из <title> («Тема :: Сайт» → «Тема»): у пополняемых раздач меняется с версией
 	Poster string
 	Descr  string
 	Tech   []TechField // «Производство/Жанр/Видео/Аудио…» со страницы раздачи
@@ -349,6 +398,13 @@ func parseRelease(body string) Release {
 	var r Release
 	if m := magnetRe.FindStringSubmatch(body); m != nil {
 		r.Hash = m[1]
+	}
+	if m := titleTagRe.FindStringSubmatch(body); m != nil {
+		t := html.UnescapeString(m[1])
+		if i := strings.LastIndex(t, "::"); i >= 0 {
+			t = t[:i]
+		}
+		r.Title = strings.TrimSpace(t)
 	}
 	for _, m := range posterRe.FindAllStringSubmatch(body, 6) {
 		u := m[1]
@@ -419,8 +475,8 @@ func parseRelease(body string) Release {
 }
 
 // resolveRelease — текущая раздача темы (гость). Кэшируется на TTL.
-func resolveRelease(topicID int) (Release, error) {
-	cacheKey := fmt.Sprintf("topic:%d", topicID)
+func resolveRelease(site string, topicID int) (Release, error) {
+	cacheKey := topicKey(site, topicID)
 	cacheMu.Lock()
 	if e, ok := resolveCache[cacheKey]; ok && time.Since(e.ts) < time.Duration(ttl)*time.Second {
 		cacheMu.Unlock()
@@ -428,7 +484,7 @@ func resolveRelease(topicID int) (Release, error) {
 	}
 	cacheMu.Unlock()
 
-	body, err := fetchNNM(fmt.Sprintf("%s/forum/viewtopic.php?t=%d", nnmBase, topicID), "")
+	body, err := fetchNNM(fmt.Sprintf("%s/viewtopic.php?t=%d", siteOrDefault(site), topicID), "")
 	if err != nil {
 		return Release{}, err
 	}
@@ -446,10 +502,10 @@ func resolveRelease(topicID int) (Release, error) {
 // кэш живёт 72 ч): когда nnm троттлит (HTTP 503), отдаём прошлую версию раздачи
 // вместо выбрасывания item — клиент не теряет раздачу, апдейт доедет новым
 // guid'ом, когда трекер снова ответит
-func staleResolve(topicID int) (Release, bool) {
+func staleResolve(site string, topicID int) (Release, bool) {
 	cacheMu.Lock()
 	defer cacheMu.Unlock()
-	e, ok := resolveCache[fmt.Sprintf("topic:%d", topicID)]
+	e, ok := resolveCache[topicKey(site, topicID)]
 	return e.rel, ok && e.rel.Hash != ""
 }
 
@@ -697,9 +753,9 @@ func groupDigits(n int) string {
 
 // topicInfo — название, постер и id темы (для страницы подписок).
 // Если передан пост (kind=post): достаём тему из заголовка страницы
-func topicInfo(kind string, id int) (topicID int, title, poster string, err error) {
+func topicInfo(site, kind string, id int) (topicID int, title, poster string, err error) {
 	if kind == "post" {
-		body, ferr := fetchNNM(fmt.Sprintf("%s/forum/viewtopic.php?p=%d", nnmBase, id), "")
+		body, ferr := fetchNNM(fmt.Sprintf("%s/viewtopic.php?p=%d", siteOrDefault(site), id), "")
 		if ferr != nil {
 			return 0, "", "", ferr
 		}
@@ -713,18 +769,12 @@ func topicInfo(kind string, id int) (topicID int, title, poster string, err erro
 		}
 	}
 
-	body, ferr := fetchNNM(fmt.Sprintf("%s/forum/viewtopic.php?t=%d", nnmBase, id), "")
+	body, ferr := fetchNNM(fmt.Sprintf("%s/viewtopic.php?t=%d", siteOrDefault(site), id), "")
 	if ferr != nil {
 		return 0, "", "", ferr
 	}
-	if m := titleTagRe.FindStringSubmatch(body); m != nil {
-		t := html.UnescapeString(m[1])
-		if i := strings.LastIndex(t, "::"); i >= 0 {
-			t = t[:i]
-		}
-		title = strings.TrimSpace(t)
-	}
-	poster = parseRelease(body).Poster
+	rel := parseRelease(body)
+	title, poster = rel.Title, rel.Poster
 	return id, title, poster, nil
 }
 
@@ -742,6 +792,32 @@ func postTopicSelf(body string) int {
 		return atoiDefault(m[1])
 	}
 	return 0
+}
+
+// postSelfTopicID — id темы поста с кэшем на TTL: чужие TorrentPier-ленты
+// (в отличие от NNM) линкуют новые раздачи постами (viewtopic.php?p=…).
+// Найденный id прячем в Release.Hash — персистентный кэш держит только
+// записи с непустым хэшем, а отдельной сущности ради одной цифры не заводим
+func postSelfTopicID(site string, postID int) int {
+	cacheKey := fmt.Sprintf("post:%s|%d", siteOrDefault(site), postID)
+	cacheMu.Lock()
+	if e, ok := resolveCache[cacheKey]; ok && time.Since(e.ts) < time.Duration(ttl)*time.Second {
+		cacheMu.Unlock()
+		return atoiDefault(e.rel.Hash)
+	}
+	cacheMu.Unlock()
+
+	body, err := fetchNNM(fmt.Sprintf("%s/viewtopic.php?p=%d", siteOrDefault(site), postID), "")
+	id := 0
+	if err == nil {
+		id = postTopicSelf(body)
+	}
+
+	cacheMu.Lock()
+	resolveCache[cacheKey] = resolveEntry{ts: time.Now(), rel: Release{Hash: strconv.Itoa(id)}}
+	markCacheDirty()
+	cacheMu.Unlock()
+	return id
 }
 
 // magnetLink — магнит ленты: только btih, без announce. На nnm ключи минтятся
@@ -1026,18 +1102,44 @@ var (
 	urlForumRe = regexp.MustCompile(`(?:tracker|viewforum)\.php\?[^#]*\bf=(\d+)`)
 )
 
-// parseNNMURL — из вставленной человеком ссылки (тема, пост или раздел трекера)
-func parseNNMURL(u string) (kind string, id int) {
+// parseTrackerURL — из вставленной человеком ссылки (тема, пост или раздел
+// трекера) на ЛЮБОМ TorrentPier-трекере семейства: одинаковые viewtopic.php /
+// tracker.php, отличается только хост (и /forum-путь у NNM). Возвращает вид,
+// id и префикс сайта ("" = NNM по умолчанию: так канонизируем свои ссылки
+// и не трогаем кэши/guid'ы существующих подписок)
+func parseTrackerURL(u string) (kind string, id int, site string) {
 	if m := urlPostRe.FindStringSubmatch(u); m != nil {
-		return "post", atoiDefault(m[1]) // пост сконвертируем в тему при добавлении
+		kind, id = "post", atoiDefault(m[1]) // пост сконвертируем в тему при добавлении
+	} else if m := urlTopicRe.FindStringSubmatch(u); m != nil {
+		kind, id = "topic", atoiDefault(m[1])
+	} else if m := urlForumRe.FindStringSubmatch(u); m != nil {
+		kind, id = "forum", atoiDefault(m[1])
+	} else {
+		return "", 0, ""
 	}
-	if m := urlTopicRe.FindStringSubmatch(u); m != nil {
-		return "topic", atoiDefault(m[1])
+	return kind, id, siteOfURL(u)
+}
+
+// siteOfURL — префикс трекера из полной ссылки: scheme://host плюс каталог
+// скрипта («https://nnmclub.to/forum/viewtopic.php» → «…/forum», у трекеров
+// без вложенности — корень). Дефолтный NNM → "", ссылка без хоста — тоже
+func siteOfURL(u string) string {
+	if !strings.Contains(u, "://") {
+		return ""
 	}
-	if m := urlForumRe.FindStringSubmatch(u); m != nil {
-		return "forum", atoiDefault(m[1])
+	p, err := url.Parse(u)
+	if err != nil || p.Host == "" || (p.Scheme != "http" && p.Scheme != "https") {
+		return ""
 	}
-	return "", 0
+	dir := path.Dir(p.Path) // «/forum/viewtopic.php» → «/forum»; «/» и «.» — корень
+	if dir == "/" || dir == "." {
+		dir = ""
+	}
+	site := p.Scheme + "://" + p.Host + dir
+	if site == nnmPrefix() {
+		return ""
+	}
+	return site
 }
 
 // parseMagnet — btih из магнета (hex или base32 — нормализуем в hex40) и
@@ -1093,12 +1195,13 @@ func magnetPageURL(u string) string {
 	return magnetPageRe.FindString(dec)
 }
 
-// subRSSURL — адрес родной ленты подписки
+// subRSSURL — адрес родной ленты подписки (у чужих TorrentPier-трекеров
+// rss.php бывает урезан: booktracker не понимает topic= и отдаёт HTML)
 func subRSSURL(s *Sub) string {
 	if s.Kind == "forum" {
-		return fmt.Sprintf("%s/forum/rss.php?f=%d&t=1&c=50", nnmBase, s.NNMID) // новые раздачи раздела
+		return fmt.Sprintf("%s/rss.php?f=%d&t=1&c=50", sitePrefix(s), s.NNMID) // новые раздачи раздела
 	}
-	return fmt.Sprintf("%s/forum/rss.php?topic=%d&c=50", nnmBase, s.NNMID) // новые посты темы
+	return fmt.Sprintf("%s/rss.php?topic=%d&c=50", sitePrefix(s), s.NNMID) // новые посты темы
 }
 
 func atoiDefault(s string) int {

@@ -1,6 +1,9 @@
 package main
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"strings"
@@ -93,6 +96,18 @@ func TestGuestReleaseOnHiddenDownload(t *testing.T) {
 	check(t, "tech string для фильтров", strings.Contains(rel.TechString(), "AVC"))
 }
 
+// чужой TorrentPier (booktracker): магнит и постер гостю видны, разметка
+// постеров та же; техполя NNM-формата нет — карточка беднее, это принято
+func TestGuestReleaseBooktracker(t *testing.T) {
+	body := fixture(t, "bt_topic.html")
+
+	rel := parseRelease(body)
+	check(t, "магнит", rel.Hash == "4B49E7E4F0AC197E778CAE631167556A123B3E65", rel.Hash)
+	check(t, "живое название из <title>",
+		strings.Contains(rel.Title, "Библиотека Flibusta") && !strings.Contains(rel.Title, "Книжный трекер"), rel.Title)
+	check(t, "постер", strings.HasPrefix(rel.Poster, "http://i40.fastpic.ru/"), rel.Poster)
+}
+
 // ---------- топ трекера (популярное за N дней)
 
 func TestParseTrackerTop(t *testing.T) {
@@ -140,21 +155,30 @@ func TestMagnetLink(t *testing.T) {
 
 // ---------- подписки: URL → вид + id
 
-func TestParseNNMURL(t *testing.T) {
+func TestParseTrackerURL(t *testing.T) {
 	cases := []struct {
 		url  string
 		kind string
 		id   int
+		site string
 	}{
-		{"https://nnmclub.to/forum/viewtopic.php?t=830137", "topic", 830137},
-		{"https://nnmclub.to/forum/viewtopic.php?p=13108518#13108518", "post", 13108518},
-		{"https://nnmclub.to/forum/tracker.php?f=270", "forum", 270},
-		{"https://nnmclub.to/forum/viewforum.php?f=954", "forum", 954},
-		{"https://example.com/nothing", "", 0},
+		{"https://nnmclub.to/forum/viewtopic.php?t=830137", "topic", 830137, ""},
+		{"https://nnmclub.to/forum/viewtopic.php?p=13108518#13108518", "post", 13108518, ""},
+		{"https://nnmclub.to/forum/tracker.php?f=270", "forum", 270, ""},
+		{"https://nnmclub.to/forum/viewforum.php?f=954", "forum", 954, ""},
+		// чужой TorrentPier-трекер: скрипты в корне, /forum-пути нет
+		{"https://booktracker.org/viewtopic.php?p=114076", "post", 114076, "https://booktracker.org"},
+		{"https://booktracker.org/viewtopic.php?t=46979", "topic", 46979, "https://booktracker.org"},
+		{"https://booktracker.org/tracker.php?f=123", "forum", 123, "https://booktracker.org"},
+		// трекер с вложенным путём (не NNM): путь сохраняется в префиксе
+		{"https://example.org/bt/viewtopic.php?t=7", "topic", 7, "https://example.org/bt"},
+		// ссылка без хоста — NNM; мусор — ничего
+		{"viewtopic.php?t=830137", "topic", 830137, ""},
+		{"https://example.com/nothing", "", 0, ""},
 	}
 	for _, c := range cases {
-		kind, id := parseNNMURL(c.url)
-		check(t, c.url, kind == c.kind && id == c.id, kind, id)
+		kind, id, site := parseTrackerURL(c.url)
+		check(t, c.url, kind == c.kind && id == c.id && site == c.site, kind, id, site)
 	}
 }
 
@@ -297,6 +321,46 @@ func TestBuildFeedHashSub(t *testing.T) {
 	cacheMu.Unlock()
 	_, hist2, _ := buildFeed(p, false)
 	check(t, "фильтр не гасит hash-айтем", len(hist2) == 1, len(hist2))
+}
+
+// подписка на тему чужого трекера без rss.php?topic= (booktracker отдаёт
+// HTML): item собирается прямым резолвом страницы темы, guid — с меткой сайта
+func TestBuildFeedForeignTopic(t *testing.T) {
+	page := fixture(t, "bt_topic.html")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if r.URL.Path == "/viewtopic.php" {
+			io.WriteString(w, page)
+			return
+		}
+		io.WriteString(w, "<html><body>нет ленты</body></html>") // rss.php?topic= → HTML
+	}))
+	t.Cleanup(srv.Close)
+
+	cacheMu.Lock()
+	rssCache, resolveCache, feedCache, hashFirstSeen = map[string]rssCacheEntry{}, map[string]resolveEntry{}, map[string]feedCacheEntry{}, map[string]time.Time{}
+	cacheMu.Unlock()
+
+	p := &Profile{Passkey: randHex(16)}
+	p.Subs = []*Sub{{
+		ID: "cd34", Kind: "topic", NNMID: 46979, Site: srv.URL,
+		Title: "Библиотека Flibusta (FB2)", Auto: true, Enabled: true,
+	}}
+
+	body, hist, err := buildFeed(p, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check(t, "один item", len(hist) == 1, len(hist))
+	if len(hist) == 0 {
+		return
+	}
+	check(t, "guid с меткой сайта и хэшем",
+		hist[0].GUID == siteTag(srv.URL)+"-topic46979-4B49E7E4", hist[0].GUID)
+	check(t, "link — магнет", strings.HasPrefix(hist[0].URL, "magnet:?xt=urn:btih:4B49E7E4"), hist[0].URL)
+	check(t, "живое название", strings.Contains(hist[0].Title, "Flibusta"), hist[0].Title)
+	check(t, "постер в описании", strings.Contains(string(body), "fastpic.ru"))
+	check(t, "ссылка на тему трекера", strings.Contains(string(body), srv.URL+"/viewtopic.php?t=46979"))
 }
 
 // ---------- страница раздачи /t/<hash>

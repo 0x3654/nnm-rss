@@ -230,10 +230,10 @@
 
     <div class="card">
       <h2>Подписки</h2>
-      <p class="hint">Ссылка на раздачу (viewtopic.php?t=…) → в авто (слежение за изменениями),
-        ссылка на раздел (tracker.php?f=…) → в ленту разделов.</p>
+      <p class="hint">Ссылка на раздачу (viewtopic.php?t=…, любой TorrentPier-трекер — не только NNM) → в авто
+        (слежение за изменениями), ссылка на раздел NNM (tracker.php?f=…) → в ленту разделов.</p>
       <div class="row">
-        <input id="s-url" type="text" placeholder="ссылка с nnmclub.to">
+        <input id="s-url" type="text" placeholder="ссылка на раздачу (nnmclub.to, booktracker.org, …)">
       </div>
       <details open><summary>Фильтр этой подписки (узкий, действует только на неё)</summary><div id="fb-add"></div></details>
       <div class="row" style="margin-top:10px">
@@ -624,11 +624,11 @@ function renderSubs() {
             // несут viewtopic в tr=), иначе — наша /t/<hash>
             ? `<a href="${esc(s.page || '/t/' + s.hash)}" ${s.page ? 'target="_blank" rel="noopener"' : ''} style="color:inherit;text-decoration:none">${esc(s.title)}</a>`
             : (s.kind === 'topic'
-              ? `<a href="https://nnmclub.to/forum/viewtopic.php?t=${s.nnm_id}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(s.title)}</a>`
+              ? `<a href="${esc((s.site || 'https://nnmclub.to/forum') + '/viewtopic.php?t=' + s.nnm_id)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(s.title)}</a>`
               : esc(s.title))}</b>
           <small>${s.kind === 'forum'
             ? '<a href="#" class="autobadge" style="text-decoration:none">' + (s.auto ? '<span class="badge auto">тоже в авто</span>' : '<span class="badge">только просмотр</span>') + '</a>'
-            : (isHash ? '<span class="badge">lampa</span> <span class="badge auto">авто</span>' : '<span class="badge auto">авто</span>')} ${esc([flt, s.tracker].filter(Boolean).join(' · '))}</small>
+            : (isHash ? '<span class="badge">lampa</span> <span class="badge auto">авто</span>' : '<span class="badge auto">авто</span>')} ${esc([flt, s.site && s.site.replace(/^https?:\/\//, ''), s.tracker].filter(Boolean).join(' · '))}</small>
         </div>
         <label class="sw" title="вкл/выкл подписку"><input type="checkbox" ${s.enabled ? 'checked' : ''}><i></i></label>
         <button class="ghost mini" title="изменить фильтры">✎</button>

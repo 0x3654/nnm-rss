@@ -27,6 +27,15 @@ Design points:
 - **A guest only sees the magnet of a topic's main release**, so a subscription
   tracks the *current* main release: a repack (new hash) becomes a new item and
   your client downloads the update.
+- **Any TorrentPier-family tracker works**, not just NNM Club — paste a
+  `viewtopic.php?t=…` link from [booktracker.org](https://booktracker.org) or a
+  similar site and the subscription resolves the topic page directly (same
+  markup family: guest-visible magnet, `postImg` posters). Trackers whose
+  `rss.php` is cut down (no `topic=` support — it may even silently return the
+  forum feed) are handled by polling the topic page: a new release version is a
+  new info-hash, hence a new guid. Cards on foreign trackers are leaner:
+  magnet + live title + poster, without NNM's tech fields. Top feeds and
+  section checkboxes remain NNM-only.
 
 | | |
 |---|---|
@@ -124,6 +133,15 @@ subscription in the auto feed; `GET /api/card` renders a release card for
 магнет (разовая — из плагина Lampa); вставка любой ссылки конвертируется
 в тему с названием и постером. Фильтры-регэкспы, тумблеры «вкл» и «авто»,
 постер в списке подписок. Истории две, как ленты (авто и общая).
+
+Работает **любой TorrentPier-трекер**, не только NNM: вставьте ссылку
+`viewtopic.php?t=…` с booktracker.org или подобного — подписка резолвит
+страницу темы напрямую (у семейства одна разметка: магнит гостю виден,
+постеры в `postImg`). Если у трекера урезан `rss.php` (booktracker
+игнорирует `topic=` и молча отдаёт ленту раздела), тема опрашивается
+напрямую: новая версия раздачи = новый info-hash = новый guid. На чужих
+трекерах карточка проще — магнит + живое название + постер, без техполей
+NNM. Топ-ленты и галки разделов — только NNM.
 
 Единица подписки = текущая **главная раздача темы**: батч обновился (новый
 hash) → новый item, клиент скачает обновление. Магниты в ленте — btih без

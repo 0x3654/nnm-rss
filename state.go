@@ -16,8 +16,9 @@ import (
 
 type Sub struct {
 	ID      string    `json:"id"`
-	Kind    string    `json:"kind"`    // forum | topic | hash
-	NNMID   int       `json:"nnm_id"`  // id раздела или темы
+	Kind    string    `json:"kind"`   // forum | topic | hash
+	NNMID   int       `json:"nnm_id"` // id раздела или темы
+	Site    string    `json:"site,omitempty"` // префикс трекера scheme://host[/path]; "" = NNM по умолчанию (TorrentPier-семейство: viewtopic.php?p=/t=)
 	Title   string    `json:"title"`   // человекочитаемое название
 	Poster  string    `json:"poster"`  // для списка подписок и описаний в ленте
 	Filter  string    `json:"filter"`  // regexp включения (пустой = всё)

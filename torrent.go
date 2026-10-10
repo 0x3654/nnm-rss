@@ -294,7 +294,7 @@ func hashCard(s *Sub) (string, string) {
 	if id == 0 {
 		return "", ""
 	}
-	rel, err := resolveRelease(id)
+	rel, err := resolveRelease("", id) // searchTopicID ищет на NNM
 	if err != nil {
 		return "", ""
 	}
