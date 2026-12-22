@@ -82,6 +82,21 @@ CI builds a scratch multi-arch image (deps → test → build, non-root, healthc
 | `TZ_OFFSET` | `4` | feed pubDate timezone |
 | `PUBLIC_URL` | — | base for `.torrent` links (omit → magnets) |
 | `OMDB_APIKEY` | — | ratings for release cards |
+| `ROTOR_PROXY` | `direct` | egress channels to the tracker, comma-separated (see below) |
+
+NNM sits behind Cloudflare, which challenges datacenter IPs — a hosting IP can
+get a persistent 403 ("Just a moment..."). `ROTOR_PROXY` lists the outgoing
+channels the service rotates through, in the same format as tracker-top:
+
+```
+direct,ae=socks5://172.17.0.1:3131,ae2=socks5://172.17.0.1:3132
+```
+
+A channel that gets a 403 or a network error goes into a cooldown (5 min,
+growing ×3 up to 2 h) and the request is retried through the next one; the
+first 200 brings the channel back. `429`/`5xx` do not switch channels — that
+is the tracker's own limit, the same for every IP. `/healthz` shows the state
+of every channel. Without the variable the service connects directly, as before.
 
 Tests run in a container against live page snapshots in `tests/`:
 
@@ -151,6 +166,15 @@ announce (DHT/PEX), `.torrent` собирает встроенный DHT-рез�
 Описание items — постер + текст фильма со страницы раздачи: RSS-клиент
 показывает карточкой (NASctl, transmission-rss). Свежей раздаче лента даёт
 DHT до 20 с, чтобы первый опрос получил http-`.torrent`.
+
+NNM за Cloudflare, а Cloudflare челленджит датацентровые IP — хостинговый IP
+может получать постоянный 403 («Just a moment...»). Поэтому исходящие к
+трекеру идут через ротор каналов `ROTOR_PROXY` (формат как у tracker-top):
+`direct,ae=socks5://172.17.0.1:3131,ae2=socks5://172.17.0.1:3132` — прямые и
+SOCKS5-туннели через свои VPS. Канал с 403 или сбоем остывает (5 мин, растёт
+×3 до 2 ч), запрос уходит следующим; первый 200 возвращает канал в строй.
+`429`/`5xx` каналы не меняют — это лимит самого трекера, одинаковый для всех
+IP. Состояние каналов — в `/healthz`. Без переменной сервис ходит напрямую.
 
 Плагины Lampa ([Torrent Send](https://github.com/0x3654/lampa-plugins))
 работают с сервисом через Bearer-API: кнопка «Добавить в Plex» пушит раздачу

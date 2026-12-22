@@ -1005,6 +1005,7 @@ func main() {
 	loadDiskCache()
 	initTorrents()
 	startCacheSaver()
+	egressInit()
 
 	mux := http.NewServeMux()
 
@@ -1051,7 +1052,9 @@ func main() {
 		stateMu.Lock()
 		n := len(state.Profiles)
 		stateMu.Unlock()
-		writeJSON(w, 200, map[string]any{"ok": true, "rev": rev, "profiles": n})
+		// egress — состояние каналов к трекеру (кто остывает и сколько осталось):
+		// сам ok не меняет, сервис жив и на кэше, но видно, когда все каналы сели
+		writeJSON(w, 200, map[string]any{"ok": true, "rev": rev, "profiles": n, "egress": egressStatus()})
 	})
 
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {

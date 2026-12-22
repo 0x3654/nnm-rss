@@ -78,46 +78,59 @@ func topicKey(site string, id int) string {
 const nnmUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " +
 	"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 
+// nnmClient — прямые запросы к «нейтральным» API (omdb, jikan, TMDB);
+// к трекеру — только через ротор (fetchNNM → egressDo)
 var nnmClient = &http.Client{Timeout: 20 * time.Second}
 
 var omdbKey = env("OMDB_APIKEY", "") // бесплатный ключ omdbapi.com — для рейтинга IMDb (опционально)
 
-// fetchNNM — GET с UA и (не)равным cookie; cp1251 → utf-8 (валидный utf-8 не трогаем)
-func fetchNNM(u, cookie string) (string, error) {
+// nnmRequest — GET к трекеру с UA и (не)равным cookie
+func nnmRequest(u, cookie string) (*http.Request, error) {
 	req, err := http.NewRequest("GET", u, nil)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	req.Header.Set("User-Agent", nnmUA)
 	req.Header.Set("Accept-Encoding", "identity")
 	if cookie != "" {
 		req.Header.Set("Cookie", cookie)
 	}
+	return req, nil
+}
 
-	// трекер притормаживает быстрые серии запросов — до 3 попыток с паузой
+// fetchNNM — GET через ротор каналов (egress.go): канал, отдавший 403 или
+// сетевой сбой, остывает, запрос сразу уходит следующим — пока не обойдёт
+// все каналы (egressRetries). Прочие не-200 — трекер притормаживает быстрые
+// серии запросов — до 3 попыток с паузой. cp1251 → utf-8 (валидный utf-8
+// не трогаем)
+func fetchNNM(u, cookie string) (string, error) {
 	var resp *http.Response
+	var err error
+
 	for attempt := 0; ; attempt++ {
-		resp, err = nnmClient.Do(req)
-		if err == nil && resp.StatusCode != 200 {
-			resp.Body.Close()
-			err = fmt.Errorf("%s: HTTP %d", u, resp.StatusCode)
+		req, rerr := nnmRequest(u, cookie)
+		if rerr != nil {
+			return "", rerr
 		}
-		if err == nil {
+
+		resp, err = egressDo(req)
+		if err != nil {
+			if attempt >= egressRetries() {
+				return "", fmt.Errorf("%s: %w", u, err)
+			}
+			continue
+		}
+
+		if resp.StatusCode == 200 {
 			break
 		}
+
+		resp.Body.Close()
+		err = fmt.Errorf("%s: HTTP %d", u, resp.StatusCode)
 		if attempt >= 2 {
 			return "", err
 		}
 		time.Sleep(time.Duration(700*(attempt+1)) * time.Millisecond)
-		req, err = http.NewRequest("GET", u, nil)
-		if err != nil {
-			return "", err
-		}
-		req.Header.Set("User-Agent", nnmUA)
-		req.Header.Set("Accept-Encoding", "identity")
-		if cookie != "" {
-			req.Header.Set("Cookie", cookie)
-		}
 	}
 	defer resp.Body.Close()
 
