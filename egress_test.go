@@ -12,6 +12,7 @@ import (
 func egressResetForTest(channels ...*egressChannel) {
 	egressChannels = channels
 	egressRR = 0
+	paceInterval = time.Millisecond // тестам fetchNNM темп не нужен
 }
 
 func TestEgressRotatesOnBan(t *testing.T) {
@@ -225,5 +226,28 @@ func TestFetchNNMExhaustedKeepsURLInError(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), srv.URL+": HTTP 403") {
 		t.Fatalf("в ошибке должен быть URL: %v", err)
+	}
+}
+
+func TestPaceLimitsBurst(t *testing.T) {
+	// ведро на 2 + один токен в интервал: пять слотов занимают не меньше
+	// трёх интервалов — стартовый шквал в 88 запросов за секунду невозможен
+	paceInterval = 40 * time.Millisecond
+	t.Cleanup(func() { paceInterval = time.Millisecond })
+
+	deadline := time.Now().Add(2 * time.Second)
+	for len(paceTokens) < cap(paceTokens) && time.Now().Before(deadline) {
+		time.Sleep(2 * time.Millisecond)
+	}
+	if len(paceTokens) < 2 {
+		t.Fatal("ведро не наполнилось до старта замера")
+	}
+
+	start := time.Now()
+	for i := 0; i < 5; i++ {
+		pace()
+	}
+	if d := time.Since(start); d < 3*paceInterval {
+		t.Fatalf("5 слотов заняли %s, минимум 3 интервала (%s)", d, 3*paceInterval)
 	}
 }

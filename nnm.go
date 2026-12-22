@@ -113,6 +113,7 @@ func fetchNNM(u, cookie string) (string, error) {
 			return "", rerr
 		}
 
+		pace()
 		resp, err = egressDo(req)
 		if err != nil {
 			if attempt >= egressRetries() {

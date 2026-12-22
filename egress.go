@@ -197,6 +197,40 @@ func egressDo(req *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
+// ----- темп запросов к трекеру
+//
+// После рестарта первый опрос ленты запускал добор постеров для всех разовых
+// раздач сразу — 88 поисков за секунду (22.12.2026); NNM держит ~75 и дальше
+// отвечает 503 на серию (99 × 503 за 5 с), роняя и клик пользователя по кнопке,
+// и такой всплеск с туннелей — путь к челленджу IP, как у nl. Ведро на
+// paceBurst запросов, далее один в paceInterval: клик ждёт слот ≤ 400 мс,
+// фон в 88 поисков растягивается на полминуты.
+
+var (
+	paceInterval = 400 * time.Millisecond
+	paceTokens   = make(chan struct{}, 2)
+)
+
+func init() {
+	paceTokens <- struct{}{}
+	paceTokens <- struct{}{}
+
+	go func() {
+		for {
+			time.Sleep(paceInterval)
+			select {
+			case paceTokens <- struct{}{}:
+			default:
+			}
+		}
+	}()
+}
+
+// pace — занять слот перед запросом к трекеру
+func pace() {
+	<-paceTokens
+}
+
 // egressStatus — живые/остывающие каналы для /healthz
 func egressStatus() []map[string]any {
 	egressMu.Lock()
